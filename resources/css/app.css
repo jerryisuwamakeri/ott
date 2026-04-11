@@ -1,0 +1,76 @@
+/* Inter font — served locally, no Google dependency */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/800.css';
+@import '@fontsource/inter/900.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3 {
+        letter-spacing: -0.02em;
+    }
+}
+
+@layer components {
+    /* Primary action — dark charcoal, feels premium */
+    .btn-primary {
+        @apply inline-flex items-center justify-center
+               bg-gray-950 text-white text-sm font-semibold rounded-xl
+               transition-all duration-150 active:scale-[0.97];
+    }
+    .btn-primary:hover {
+        @apply bg-gray-800;
+    }
+
+    /* Orange accent button — use sparingly for key CTAs */
+    .btn-accent {
+        @apply inline-flex items-center justify-center
+               bg-orange-500 text-white text-sm font-semibold rounded-xl
+               transition-all duration-150 active:scale-[0.97];
+    }
+    .btn-accent:hover {
+        @apply bg-orange-600;
+    }
+
+    /* Secondary — outlined, neutral */
+    .btn-secondary {
+        @apply inline-flex items-center justify-center
+               bg-white border border-gray-200 text-gray-700 text-sm font-medium rounded-xl
+               hover:bg-gray-50 hover:border-gray-300 transition-all duration-150 active:scale-[0.97];
+    }
+
+    /* Form inputs */
+    .input-base {
+        @apply w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900
+               placeholder-gray-400 bg-white focus:outline-none focus:ring-2
+               focus:ring-gray-900 focus:border-transparent transition;
+    }
+
+    /* Cards */
+    .card {
+        @apply bg-white rounded-2xl shadow-sm border border-gray-100
+               hover:shadow-md hover:border-gray-200 transition-all duration-200;
+    }
+    .card-flat {
+        @apply bg-white rounded-2xl border border-gray-100;
+    }
+}
+
+/* Scrollbar — thin for horizontal overflow */
+.scrollbar-none {
+    scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+    display: none;
+}
