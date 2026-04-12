@@ -17,7 +17,7 @@ class Store extends Model
         'user_id', 'name', 'slug', 'description', 'logo', 'banner',
         'category', 'phone', 'whatsapp', 'email', 'location',
         'is_active', 'is_verified', 'verification_type', 'verified_at',
-        'accepted_currencies',
+        'accepted_currencies', 'payout_btc_address',
     ];
 
     protected $casts = [

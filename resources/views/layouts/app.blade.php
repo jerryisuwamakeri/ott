@@ -34,6 +34,10 @@
                class="text-gray-500 hover:text-gray-900 transition-colors {{ request()->routeIs('stores.*') ? 'text-gray-900' : '' }}">
                 Stores
             </a>
+            <a href="{{ route('page.pricing') }}"
+               class="text-gray-500 hover:text-gray-900 transition-colors {{ request()->routeIs('page.pricing') ? 'text-gray-900' : '' }}">
+                Pricing
+            </a>
             <a href="{{ route('page.about') }}"
                class="text-gray-500 hover:text-gray-900 transition-colors {{ request()->routeIs('page.about') ? 'text-gray-900' : '' }}">
                 About
@@ -49,6 +53,7 @@
         {{-- Right Side --}}
         <div class="flex items-center gap-2">
             @auth
+                <livewire:notification-bell />
                 <div x-data="{ open: false }" class="relative">
                     <button @click="open = !open"
                             class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-xl hover:bg-gray-50 transition-colors">
@@ -176,6 +181,7 @@
                         <li><a href="{{ url('/') }}" class="text-gray-500 hover:text-white transition-colors">Browse products</a></li>
                         <li><a href="{{ route('stores.index') }}" class="text-gray-500 hover:text-white transition-colors">All stores</a></li>
                         <li><a href="{{ route('stores.create') }}" class="text-gray-500 hover:text-white transition-colors">Open a store</a></li>
+                        <li><a href="{{ route('page.pricing') }}" class="text-gray-500 hover:text-white transition-colors">Pricing</a></li>
                     </ul>
                 </div>
                 <div>

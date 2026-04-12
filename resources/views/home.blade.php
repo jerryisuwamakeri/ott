@@ -310,27 +310,32 @@
                         <a href="{{ route('stores.create') }}"
                            class="btn-accent px-6 py-3 text-sm">Open your store →</a>
                     @endguest
-                    <span class="text-gray-600 text-sm">${{ config('justinex.store_monthly_fee', 15) }}/month</span>
+                    <span class="text-gray-600 text-sm">from $2.50/month</span>
                 </div>
             </div>
 
             {{-- Metrics panel --}}
             <div class="grid grid-cols-2 gap-4">
                 <div class="bg-gray-900 rounded-2xl p-6 border border-gray-800">
-                    <p class="text-3xl font-black text-white mb-1">${{ config('justinex.store_monthly_fee', 15) }}<span class="text-base font-normal text-gray-500">/mo</span></p>
-                    <p class="text-xs text-gray-500 mt-1">Store subscription</p>
+                    <p class="text-3xl font-black text-white mb-1">$2.50<span class="text-base font-normal text-gray-500">/mo</span></p>
+                    <p class="text-xs text-gray-500 mt-1">Store activation</p>
                 </div>
                 <div class="bg-orange-500 rounded-2xl p-6">
                     <p class="text-3xl font-black text-white mb-1">{{ 100 - config('justinex.platform_fee_percent', 10) }}<span class="text-base font-normal text-orange-200">%</span></p>
                     <p class="text-xs text-orange-100 mt-1">You keep per sale</p>
                 </div>
-                <div class="bg-gray-900 rounded-2xl p-6 border border-gray-800 col-span-2">
-                    <p class="text-sm font-semibold text-white mb-1">Accepted currencies</p>
-                    <div class="flex flex-wrap gap-2 mt-2">
-                        @foreach(['BTC', 'USDT', 'ETH', 'LTC', 'SOL'] as $coin)
-                            <span class="bg-gray-800 text-gray-300 text-xs font-bold px-2.5 py-1 rounded-full border border-gray-700">{{ $coin }}</span>
+                <div class="bg-gray-900 rounded-2xl p-5 border border-gray-800">
+                    <p class="text-sm font-semibold text-white mb-0.5">Verification badge</p>
+                    <p class="text-2xl font-black text-white">$7.50<span class="text-sm font-normal text-gray-500">/mo</span></p>
+                    <p class="text-xs text-gray-600 mt-1">Up to 30% off on yearly</p>
+                </div>
+                <div class="bg-gray-900 rounded-2xl p-5 border border-gray-800">
+                    <p class="text-sm font-semibold text-white mb-2">Currencies</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach(['BTC', 'USDT', 'ETH', 'SOL'] as $coin)
+                            <span class="bg-gray-800 text-gray-300 text-xs font-bold px-2 py-0.5 rounded-full border border-gray-700">{{ $coin }}</span>
                         @endforeach
-                        <span class="text-gray-600 text-xs py-1">& more</span>
+                        <span class="text-gray-600 text-xs py-0.5">& more</span>
                     </div>
                 </div>
             </div>
@@ -345,8 +350,7 @@
             Ready to start?
         </h2>
         <p class="text-gray-500 text-sm leading-relaxed mb-8 max-w-md mx-auto">
-            Join OTT free. Browse stores as a buyer, or open your own for
-            ${{ config('justinex.store_monthly_fee', 15) }}/month.
+            Join OTT free. Browse stores as a buyer, or open your own store for just $2.50/month.
         </p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
             @guest

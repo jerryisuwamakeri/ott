@@ -2,6 +2,10 @@
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 py-8">
+    <button onclick="history.back()" class="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-700 mb-6 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Go back
+    </button>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
         {{-- Product Images --}}
         <div>

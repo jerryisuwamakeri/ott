@@ -8,7 +8,8 @@ class StoreSubscription extends Model
 {
     protected $fillable = [
         'store_id', 'user_id', 'type', 'amount', 'currency',
-        'status', 'btc_tx_hash', 'btc_amount', 'starts_at', 'expires_at',
+        'status', 'payment_ref', 'payment_method', 'plan', 'payment_proof',
+        'btc_tx_hash', 'btc_amount', 'starts_at', 'expires_at', 'flw_tx_id',
     ];
 
     protected $casts = [

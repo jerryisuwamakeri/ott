@@ -16,10 +16,15 @@ use App\Http\Controllers\StoreController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
+// ─── Flutterwave Webhook (no CSRF — verified by hash) ────────────────────────
+Route::post('/webhook/flutterwave', [App\Http\Controllers\FlutterwaveController::class, 'webhook'])->name('flutterwave.webhook');
+
 // ─── Public Routes ───────────────────────────────────────────────────────────
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/stores', [StoreController::class, 'index'])->name('stores.index');
 Route::get('/stores/{store:slug}', [StoreController::class, 'show'])->name('stores.show');
+// NOTE: /products/create must come before the slug route to avoid "create" being treated as a slug
+Route::get('/products/create', [ProductController::class, 'create'])->name('products.create')->middleware(['auth', 'App\Http\Middleware\CheckUserActive', 'App\Http\Middleware\UpdateLastSeen']);
 Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
 
 // Static Pages
@@ -29,6 +34,7 @@ Route::get('/contact', [PageController::class, 'contact'])->name('page.contact')
 Route::post('/contact',[PageController::class, 'contactSubmit'])->name('page.contact.submit');
 Route::get('/terms',   [PageController::class, 'terms'])->name('page.terms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('page.privacy');
+Route::get('/pricing', [PageController::class, 'pricing'])->name('page.pricing');
 
 // ─── Auth Routes ─────────────────────────────────────────────────────────────
 Route::middleware(['auth', 'App\Http\Middleware\CheckUserActive', 'App\Http\Middleware\UpdateLastSeen'])->group(function () {
@@ -62,7 +68,6 @@ Route::middleware(['auth', 'App\Http\Middleware\CheckUserActive', 'App\Http\Midd
     Route::get('/seller/dashboard', [StoreController::class, 'sellerDashboard'])->name('seller.dashboard');
 
     // Products (seller)
-    Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');
     Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
     Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
@@ -71,10 +76,22 @@ Route::middleware(['auth', 'App\Http\Middleware\CheckUserActive', 'App\Http\Midd
     // Currency requests (seller)
     Route::post('/stores/{store}/currency-request', [StoreController::class, 'currencyRequest'])->name('stores.currency-request');
 
-    // Subscriptions
+    // Subscriptions (kept for backwards compat)
     Route::get('/subscribe/store/{store}', [SubscriptionController::class, 'storeSubscription'])->name('subscription.store');
     Route::get('/subscribe/verification/{store}', [SubscriptionController::class, 'verificationSubscription'])->name('subscription.verification');
     Route::post('/subscribe/{store}/pay', [SubscriptionController::class, 'submitPayment'])->name('subscription.submit');
+
+    // Flutterwave payment callbacks (authenticated — buyer verifies their own payment)
+    Route::post('/flutterwave/verify-subscription', [App\Http\Controllers\FlutterwaveController::class, 'verifySubscription'])->name('flutterwave.verify-subscription');
+    Route::post('/flutterwave/verify-order',        [App\Http\Controllers\FlutterwaveController::class, 'verifyOrderPayment'])->name('flutterwave.verify-order');
+
+    // Seller payout BTC address
+    Route::post('/seller/payout/save', function(\Illuminate\Http\Request $request) {
+        $request->validate(['store_id' => 'required|integer', 'payout_btc_address' => 'nullable|string|max:200']);
+        $store = \App\Models\Store::where('id', $request->store_id)->where('user_id', auth()->id())->firstOrFail();
+        $store->update(['payout_btc_address' => trim($request->payout_btc_address ?? '')]);
+        return back()->with('payout_success', 'BTC payout address saved successfully.');
+    })->name('seller.payout.save');
 });
 
 // ─── Admin Routes ─────────────────────────────────────────────────────────────

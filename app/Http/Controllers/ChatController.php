@@ -38,7 +38,7 @@ class ChatController extends Controller
         Message::create([
             'conversation_id' => $conversation->id,
             'sender_id'       => auth()->id(),
-            'body'            => "Hi! I'm interested in ordering: {$product->name} (${$product->price}). Please help me proceed.",
+            'body'            => "Hi! I'm interested in ordering: {$product->name} (\${$product->price}). Please help me proceed.",
         ]);
 
         $conversation->update(['last_message_at' => now()]);

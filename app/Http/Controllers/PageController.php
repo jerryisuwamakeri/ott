@@ -48,4 +48,9 @@ class PageController extends Controller
     {
         return view('pages.privacy');
     }
+
+    public function pricing()
+    {
+        return view('pages.pricing');
+    }
 }

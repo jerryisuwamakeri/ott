@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AppNotification;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\Product;
@@ -14,13 +15,53 @@ use Illuminate\Support\Facades\Mail;
 
 class NotificationService
 {
+    // ─────────────────────────────────────────────────────────────────────
+    // DB Notification helpers
+    // ─────────────────────────────────────────────────────────────────────
+
+    /**
+     * Create a DB notification for a specific user.
+     */
+    public function notify(User|int $user, string $type, string $title, string $body, ?string $link = null): AppNotification
+    {
+        $userId = $user instanceof User ? $user->id : $user;
+        return AppNotification::create(compact('userId', 'type', 'title', 'body', 'link') + ['user_id' => $userId]);
+    }
+
+    /**
+     * Create a DB notification for all admin users.
+     */
+    public function notifyAdmins(string $type, string $title, string $body, ?string $link = null): void
+    {
+        User::where('role', 'admin')->each(function (User $admin) use ($type, $title, $body, $link) {
+            AppNotification::create([
+                'user_id' => $admin->id,
+                'type'    => $type,
+                'title'   => $title,
+                'body'    => $body,
+                'link'    => $link,
+            ]);
+        });
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // Email + DB notification methods
+    // ─────────────────────────────────────────────────────────────────────
+
     /**
      * Notify all admins when a new order chat is opened.
      */
     public function notifyAdminNewOrder(Conversation $conversation, Product $product): void
     {
-        $admins = User::where('role', 'admin')->get();
+        $store = $conversation->store;
+        $this->notifyAdmins(
+            'new_order',
+            'New order: ' . $product->name,
+            ($conversation->buyer?->name ?? 'A buyer') . ' ordered ' . $product->name . ($store ? ' from ' . $store->name : ''),
+            route('admin.chat.portal')
+        );
 
+        $admins = User::where('role', 'admin')->get();
         foreach ($admins as $admin) {
             $this->sendMail($admin->email, function ($message) use ($admin, $conversation, $product) {
                 $message
@@ -65,6 +106,13 @@ class NotificationService
      */
     public function notifySellerLinked(Conversation $conversation, User $seller): void
     {
+        $this->notify(
+            $seller, 'seller_linked',
+            'Admin has an order for you',
+            'Admin wants to discuss order for: ' . ($conversation->product?->name ?? 'a product'),
+            route('seller.dashboard')
+        );
+
         $this->sendMail($seller->email, function ($m) use ($conversation, $seller) {
             $m->subject('[OTT] Admin wants to discuss an order with you')
               ->view('emails.seller_linked', [

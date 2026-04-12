@@ -10,6 +10,7 @@ class Conversation extends Model
     protected $fillable = [
         'participant_a_id', 'participant_b_id', 'product_id', 'store_id',
         'type', 'reference_code', 'status', 'last_message_at',
+        'payment_amount', 'flw_tx_ref', 'flw_tx_id',
     ];
 
     protected $casts = [

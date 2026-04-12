@@ -7,75 +7,94 @@ use App\Models\Store;
 use App\Models\StoreSubscription;
 use App\Models\StoreVerification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class SubscriptionController extends Controller
 {
-    protected float $storeFee;
-    protected float $verificationFee;
-    protected string $adminWallet;
+    // Flutterwave plan definitions
+    const STORE_PLAN = [
+        'label'  => 'Store Activation',
+        'amount' => 2.50,
+        'link'   => 'https://flutterwave.com/pay/h3sawlkfgbpb',
+        'plan'   => '1month',
+    ];
 
-    public function __construct()
-    {
-        $this->storeFee        = (float) config('justinex.store_monthly_fee', 15);
-        $this->verificationFee = (float) config('justinex.verification_monthly_fee', 10);
-        $this->adminWallet     = config('justinex.admin_btc_wallet', '');
-    }
+    const VERIFICATION_PLANS = [
+        '1month' => [
+            'label'    => '1 Month',
+            'amount'   => 7.50,
+            'link'     => 'https://flutterwave.com/pay/njislbgjnnh9',
+            'discount' => null,
+        ],
+        '6months' => [
+            'label'    => '6 Months',
+            'amount'   => 34.65,
+            'link'     => 'https://flutterwave.com/pay/qpqtqumc2epa',
+            'discount' => 23,
+        ],
+        '1year' => [
+            'label'    => '1 Year',
+            'amount'   => 63.00,
+            'link'     => 'https://flutterwave.com/pay/ftgwfvmcaul3',
+            'discount' => 30,
+        ],
+    ];
 
-    /**
-     * Store subscription payment page.
-     */
     public function storeSubscription(Store $store)
     {
         abort_if($store->user_id !== auth()->id(), 403);
         return view('subscription.store', [
-            'store'        => $store,
-            'fee'          => $this->storeFee,
-            'admin_wallet' => $this->adminWallet,
-            'type'         => 'store',
+            'store' => $store,
+            'plan'  => self::STORE_PLAN,
         ]);
     }
 
-    /**
-     * Verification badge subscription payment page.
-     */
     public function verificationSubscription(Store $store)
     {
         abort_if($store->user_id !== auth()->id(), 403);
         return view('subscription.verification', [
-            'store'        => $store,
-            'fee'          => $this->verificationFee,
-            'admin_wallet' => $this->adminWallet,
-            'type'         => 'verification',
+            'store' => $store,
+            'plans' => self::VERIFICATION_PLANS,
         ]);
     }
 
-    /**
-     * Buyer submits BTC transaction hash as proof of payment.
-     */
     public function submitPayment(Request $request, Store $store)
     {
         abort_if($store->user_id !== auth()->id(), 403);
 
         $data = $request->validate([
-            'type'       => 'required|in:store,verification',
-            'btc_tx_hash'=> 'required|string|max:200',
-            'btc_amount' => 'required|numeric|min:0.000001',
+            'type'          => 'required|in:store,verification',
+            'plan'          => 'nullable|in:1month,6months,1year',
+            'payment_ref'   => 'nullable|string|max:200',
+            'payment_proof' => 'required|image|max:5120', // max 5 MB screenshot
         ]);
 
-        $amount = $data['type'] === 'store' ? $this->storeFee : $this->verificationFee;
+        // Determine amount based on type + plan
+        if ($data['type'] === 'store') {
+            $amount = self::STORE_PLAN['amount'];
+            $plan   = '1month';
+        } else {
+            $planKey = $data['plan'] ?? '1month';
+            $amount  = self::VERIFICATION_PLANS[$planKey]['amount'];
+            $plan    = $planKey;
+        }
 
-        $sub = StoreSubscription::create([
-            'store_id'    => $store->id,
-            'user_id'     => auth()->id(),
-            'type'        => $data['type'],
-            'amount'      => $amount,
-            'status'      => 'pending', // admin confirms manually
-            'btc_tx_hash' => $data['btc_tx_hash'],
-            'btc_amount'  => $data['btc_amount'],
+        $proofPath = $request->file('payment_proof')->store('payment-proofs', 'public');
+
+        StoreSubscription::create([
+            'store_id'       => $store->id,
+            'user_id'        => auth()->id(),
+            'type'           => $data['type'],
+            'amount'         => $amount,
+            'status'         => 'pending',
+            'payment_ref'    => $data['payment_ref'] ?? null,
+            'payment_method' => 'flutterwave',
+            'plan'           => $plan,
+            'payment_proof'  => $proofPath,
         ]);
 
         return redirect()->route('seller.dashboard')
-            ->with('success', 'Payment submitted! The admin will verify your transaction and activate your subscription shortly.');
+            ->with('success', 'Payment proof submitted! Admin will verify and activate your subscription shortly.');
     }
 
     /**
@@ -116,7 +135,6 @@ class SubscriptionController extends Controller
             'subscription_id' => $subscription->id,
             'source'          => $subscription->type === 'store' ? 'store_subscription' : 'verification_subscription',
             'amount_usd'      => $subscription->amount,
-            'btc_amount'      => $subscription->btc_amount,
             'description'     => "Subscription confirmed for store: {$store->name}",
         ]);
 
