@@ -145,62 +145,49 @@
             </div>
         </div>
 
-        {{-- Wallet Addresses --}}
+        {{-- BTC Wallet Address --}}
         <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-100">
-                <h2 class="font-bold text-gray-900">Payment Wallet Addresses</h2>
-                <p class="text-xs text-gray-400 mt-0.5">These addresses are shared with buyers when they need to send payment.</p>
+                <h2 class="font-bold text-gray-900">Bitcoin Wallet Address</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Share this address manually in chat when a buyer is ready to pay for an order.</p>
             </div>
             <div class="p-6">
                 <form method="POST" action="{{ route('admin.profile.wallets') }}" class="space-y-4">
                     @csrf @method('PATCH')
 
-                    @foreach($wallets as $code => $info)
-                        <div>
-                            <label class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:{{ $info['color'] }}"></span>
-                                {{ $info['label'] }} ({{ $code }})
-                            </label>
-                            <div class="relative">
-                                <input type="text"
-                                       name="{{ $info['field'] }}"
-                                       value="{{ old($info['field'], $admin->{$info['field']}) }}"
-                                       placeholder="{{ $code }} wallet address"
-                                       class="input-base pr-10 font-mono text-xs">
-                                @if($admin->{$info['field']})
-                                    <span class="absolute right-3 top-1/2 -translate-y-1/2">
-                                        <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
-                                    </span>
-                                @endif
-                            </div>
+                    <div>
+                        <label class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:#f7931a"></span>
+                            Bitcoin (BTC)
+                        </label>
+                        <div class="relative">
+                            <input type="text"
+                                   name="wallet_btc"
+                                   value="{{ old('wallet_btc', $admin->wallet_btc) }}"
+                                   placeholder="Your BTC wallet address"
+                                   class="input-base pr-10 font-mono text-xs">
+                            @if($admin->wallet_btc)
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2">
+                                    <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                                </span>
+                            @endif
                         </div>
-                    @endforeach
+                    </div>
 
                     <button type="submit" class="btn-primary px-5 py-2.5 w-full mt-2">
-                        Save wallet addresses
+                        Save BTC wallet
                     </button>
                 </form>
 
-                {{-- Wallet completeness --}}
-                @php
-                    $filledWallets = collect($wallets)->filter(fn($w) => $admin->{$w['field']})->count();
-                    $totalWallets  = count($wallets);
-                @endphp
-                <div class="mt-5 p-4 bg-stone-50 rounded-xl border border-stone-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <p class="text-xs font-semibold text-gray-600">Wallet setup</p>
-                        <p class="text-xs text-gray-500">{{ $filledWallets }}/{{ $totalWallets }} configured</p>
+                @if(!$admin->wallet_btc)
+                    <div class="mt-5 p-4 bg-amber-50 rounded-xl border border-amber-100">
+                        <p class="text-xs text-amber-700 font-medium">No BTC wallet set. Add your address so you can share it with buyers in chat.</p>
                     </div>
-                    <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
-                        <div class="h-full bg-orange-500 rounded-full transition-all"
-                             style="width:{{ ($filledWallets/$totalWallets)*100 }}%"></div>
+                @else
+                    <div class="mt-5 p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                        <p class="text-xs text-emerald-700 font-medium">BTC wallet configured. Share it manually with buyers when they are ready to pay.</p>
                     </div>
-                    @if($filledWallets < $totalWallets)
-                        <p class="text-xs text-gray-400 mt-2">Add more wallet addresses so buyers can pay in their preferred currency.</p>
-                    @else
-                        <p class="text-xs text-emerald-600 mt-2 font-medium">All wallets configured. Buyers can pay in any supported currency.</p>
-                    @endif
-                </div>
+                @endif
             </div>
         </div>
     </div>

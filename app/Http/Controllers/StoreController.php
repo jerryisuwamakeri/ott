@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Store;
-use App\Models\StoreCurrencyRequest;
-use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -136,38 +134,7 @@ class StoreController extends Controller
             ];
         });
 
-        $pendingCurrencyRequest = $store->pendingCurrencyRequest;
-
-        return view('seller.dashboard', compact('store', 'recentOrders', 'stats', 'ordersChart', 'pendingCurrencyRequest'));
+        return view('seller.dashboard', compact('store', 'recentOrders', 'stats', 'ordersChart'));
     }
 
-    public function currencyRequest(Request $request, Store $store)
-    {
-        // Only the store owner can submit
-        if (auth()->id() !== $store->user_id) {
-            abort(403);
-        }
-
-        // Block if there's already a pending request
-        if ($store->pendingCurrencyRequest()->exists()) {
-            return back()->with('error', 'You already have a pending currency change request.');
-        }
-
-        $request->validate([
-            'currencies' => ['required', 'array', 'min:1'],
-            'currencies.*' => ['string', 'in:BTC,USDT,ETH,LTC,BNB,XRP,SOL,DOGE'],
-        ]);
-
-        $currencyRequest = StoreCurrencyRequest::create([
-            'store_id'             => $store->id,
-            'current_currencies'   => $store->accepted_currencies ?? ['BTC'],
-            'requested_currencies' => $request->currencies,
-            'status'               => 'pending',
-        ]);
-
-        // Notify all admins
-        app(NotificationService::class)->notifyCurrencyRequestSubmitted($store, $currencyRequest);
-
-        return back()->with('success', 'Currency change request submitted. Admin will review shortly.');
-    }
 }

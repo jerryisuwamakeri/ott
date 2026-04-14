@@ -28,11 +28,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'suspended_at',
         'last_seen_at',
         'wallet_btc',
-        'wallet_usdt',
-        'wallet_eth',
-        'wallet_ltc',
-        'wallet_bnb',
-        'wallet_sol',
     ];
 
     protected $hidden = ['password', 'remember_token'];

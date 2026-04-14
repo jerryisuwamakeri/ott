@@ -30,7 +30,7 @@ OTT is a three-party marketplace:
 - **Admin** coordinates every transaction between buyer and seller personally
 - **Sellers** list products, receive buyers through admin, and get paid in cryptocurrency
 
-There is no automated payment gateway for orders. The admin holds funds (crypto) in escrow and releases them to the seller after delivery is confirmed. Seller store subscriptions and verification badges are paid automatically via Flutterwave.
+All order payments and seller payouts are handled exclusively in **Bitcoin (BTC)**. The admin manually shares their BTC wallet address with the buyer in chat — there are no payment links or redirects. Seller store subscriptions and verification badges are paid separately via Flutterwave.
 
 ---
 
@@ -58,11 +58,16 @@ Both parties confirm delivery
 Admin releases payout to seller (minus platform fee)
 ```
 
-### Currency Flow
+### Payment Currency
 
-Sellers request which cryptocurrencies they accept. Admin approves the request. When a payment is made, the buyer sends the agreed crypto to the admin wallet; the seller receives an equivalent payout in their preferred currency.
+All order payments use **Bitcoin (BTC) only**. The flow is:
 
-Supported: **BTC, USDT, ETH, LTC, BNB, XRP, SOL, DOGE**
+1. Buyer is ready to pay → admin shares their BTC wallet address directly in the chat thread
+2. Buyer sends BTC to that address
+3. Admin confirms receipt and marks the order as payment received
+4. After delivery, admin sends the seller's BTC payout to the seller's saved BTC address (minus the 10% platform fee)
+
+Sellers save their BTC payout address in their dashboard settings. There is no multi-currency selection — BTC is the only payment method for orders.
 
 ---
 
@@ -75,7 +80,6 @@ Supported: **BTC, USDT, ETH, LTC, BNB, XRP, SOL, DOGE**
 | Cancel an order | ✓ | — | — |
 | List products | — | ✓ | — |
 | Manage store | — | ✓ | — |
-| Request currency change | — | ✓ | — |
 | Upgrade / pay for plan (Flutterwave) | — | ✓ | — |
 | View seller dashboard | — | ✓ | — |
 | Admin chat portal | — | — | ✓ |
@@ -157,10 +161,9 @@ Same Flutterwave inline flow — payment is verified server-side and the verifie
 - Add products with name, price, description, images (multiple), stock status
 - Edit or delete products anytime
 
-### Payment Currencies
-- View currently accepted currencies
-- Submit a change request to add/remove currencies
-- Admin reviews and approves — both parties notified by email
+### BTC Payout Address
+- Set a BTC wallet address in the seller dashboard
+- Admin sends your payout to this address after each completed order
 
 ### Dashboard Stats
 - Total products, in-stock count
@@ -326,14 +329,14 @@ FLW_ENCRYPTION_KEY=your_flutterwave_encryption_key
 
 Subscription payments go through the Flutterwave inline checkout. The server verifies the transaction via the Flutterwave API before activating any plan — the client result is never trusted alone.
 
-### Order Payouts (manual, crypto)
+### Order Payouts (manual, BTC only)
 
 | Item | Amount |
 |---|---|
 | Platform fee per sale | 10% of transaction value |
 | Seller payout | 90% of transaction value |
 
-Buyers send crypto to the admin wallet. Admin releases the seller's 90% cut after delivery is confirmed, minus the platform fee.
+Buyers send BTC to the admin's wallet address (shared manually in chat). After delivery is confirmed, admin sends the seller's 90% share to the seller's saved BTC payout address.
 
 ---
 
@@ -382,8 +385,6 @@ OTT sends automated emails for the following events:
 | Payment confirmed | The buyer |
 | Order cancelled | Admins + linked seller |
 | Subscription activated | The seller |
-| Currency request submitted | All admins |
-| Currency request approved/rejected | The seller |
 | Account suspended | The user |
 | Account reactivated | The user |
 

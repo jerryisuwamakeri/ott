@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Admin\ChatPortalController;
-use App\Http\Controllers\Admin\CurrencyController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\RevenueController;
@@ -79,10 +78,6 @@ Route::middleware(['auth', 'App\Http\Middleware\CheckUserActive', 'App\Http\Midd
         Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
         Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 
-        // Currency requests (seller)
-        Route::post('/stores/{store}/currency-request', [StoreController::class, 'currencyRequest'])
-            ->name('stores.currency-request');
-
         // Subscriptions
         Route::get('/subscribe/store/{store}', [SubscriptionController::class, 'storeSubscription'])->name('subscription.store');
         Route::get('/subscribe/verification/{store}', [SubscriptionController::class, 'verificationSubscription'])->name('subscription.verification');
@@ -150,11 +145,6 @@ Route::middleware(['auth', 'App\Http\Middleware\AdminMiddleware'])->prefix('admi
     Route::post('/users/{user}/suspend', [UserController::class, 'suspend'])->name('users.suspend');
     Route::patch('/users/{user}/activate', [UserController::class, 'activate'])->name('users.activate');
 
-    // Currency Requests
-    Route::get('/currencies', [CurrencyController::class, 'index'])->name('currencies.index');
-    Route::patch('/currencies/{currencyRequest}/approve', [CurrencyController::class, 'approve'])->name('currencies.approve');
-    Route::patch('/currencies/{currencyRequest}/reject', [CurrencyController::class, 'reject'])->name('currencies.reject');
-    Route::post('/currencies/stores/{store}/set', [CurrencyController::class, 'setCurrencies'])->name('currencies.set');
 });
 
 require __DIR__.'/auth.php';

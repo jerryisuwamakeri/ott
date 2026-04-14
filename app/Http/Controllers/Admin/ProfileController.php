@@ -65,19 +65,9 @@ class ProfileController extends Controller
             ->take(10)
             ->get();
 
-        // Wallet addresses config
-        $wallets = [
-            'BTC'  => ['field' => 'wallet_btc',  'color' => '#f7931a', 'label' => 'Bitcoin'],
-            'USDT' => ['field' => 'wallet_usdt', 'color' => '#26a17b', 'label' => 'Tether USDT'],
-            'ETH'  => ['field' => 'wallet_eth',  'color' => '#627eea', 'label' => 'Ethereum'],
-            'LTC'  => ['field' => 'wallet_ltc',  'color' => '#b8b8b8', 'label' => 'Litecoin'],
-            'BNB'  => ['field' => 'wallet_bnb',  'color' => '#f0b90b', 'label' => 'BNB'],
-            'SOL'  => ['field' => 'wallet_sol',  'color' => '#9945ff', 'label' => 'Solana'],
-        ];
-
         return view('admin.profile', compact(
             'admin', 'money', 'revenueChart', 'breakdown',
-            'pendingPayouts', 'recentRevenue', 'wallets'
+            'pendingPayouts', 'recentRevenue'
         ));
     }
 
@@ -106,17 +96,12 @@ class ProfileController extends Controller
     public function updateWallets(Request $request)
     {
         $data = $request->validate([
-            'wallet_btc'  => ['nullable', 'string', 'max:200'],
-            'wallet_usdt' => ['nullable', 'string', 'max:200'],
-            'wallet_eth'  => ['nullable', 'string', 'max:200'],
-            'wallet_ltc'  => ['nullable', 'string', 'max:200'],
-            'wallet_bnb'  => ['nullable', 'string', 'max:200'],
-            'wallet_sol'  => ['nullable', 'string', 'max:200'],
+            'wallet_btc' => ['nullable', 'string', 'max:200'],
         ]);
 
         auth()->user()->update($data);
 
-        return back()->with('success', 'Wallet addresses saved.');
+        return back()->with('success', 'Bitcoin wallet address saved.');
     }
 
     public function updatePassword(Request $request)

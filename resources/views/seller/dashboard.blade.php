@@ -167,56 +167,6 @@
         </div>
     </div>
 
-    {{-- ── Currencies ── --}}
-    @php
-        $allCurrencies = ['BTC'=>'Bitcoin','USDT'=>'Tether','ETH'=>'Ethereum','LTC'=>'Litecoin','BNB'=>'BNB','XRP'=>'XRP','SOL'=>'Solana','DOGE'=>'Dogecoin'];
-        $currentCurrencies = $store->accepted_currencies ?? ['BTC'];
-    @endphp
-    <div class="bg-white rounded-2xl border border-gray-100 p-5" x-data="{ open: false }">
-        <div class="flex items-center justify-between mb-4">
-            <div>
-                <h3 class="text-sm font-bold text-gray-900">Accepted Currencies</h3>
-                <p class="text-xs text-gray-400 mt-0.5">What your buyers pay with</p>
-            </div>
-            <button @click="open = !open" class="btn-secondary text-xs px-3 py-2 rounded-lg"><span x-text="open ? 'Cancel' : 'Change'"></span></button>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            @foreach($currentCurrencies as $code)
-                <span class="inline-flex items-center gap-1.5 bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded-full">
-                    {{ $code }} <span class="text-gray-400">{{ $allCurrencies[$code] ?? '' }}</span>
-                </span>
-            @endforeach
-        </div>
-        @if($pendingCurrencyRequest)
-            <div class="mt-3 bg-amber-50 border border-amber-100 rounded-xl px-4 py-2.5 flex items-center gap-2 text-xs">
-                <svg class="w-3.5 h-3.5 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span class="text-amber-700 font-semibold">Pending: {{ implode(', ', $pendingCurrencyRequest->requested_currencies) }}</span>
-                <span class="text-amber-500">· {{ $pendingCurrencyRequest->created_at->diffForHumans() }}</span>
-            </div>
-        @endif
-        <div x-show="open" x-transition class="mt-4 border-t border-gray-50 pt-4">
-            @if(!$pendingCurrencyRequest)
-                <form method="POST" action="{{ route('stores.currency-request', $store) }}">
-                    @csrf
-                    <div class="grid grid-cols-4 gap-2 mb-4">
-                        @foreach($allCurrencies as $code => $name)
-                            <label class="cursor-pointer">
-                                <input type="checkbox" name="currencies[]" value="{{ $code }}" class="sr-only peer" {{ in_array($code, $currentCurrencies) ? 'checked' : '' }}>
-                                <div class="border-2 border-gray-200 peer-checked:border-gray-900 peer-checked:bg-gray-50 rounded-xl p-2.5 text-center transition-all">
-                                    <p class="text-sm font-bold text-gray-700">{{ $code }}</p>
-                                    <p class="text-xs text-gray-400">{{ $name }}</p>
-                                </div>
-                            </label>
-                        @endforeach
-                    </div>
-                    <button type="submit" class="btn-primary text-sm px-5 py-2.5 rounded-xl">Submit Change Request</button>
-                </form>
-            @else
-                <p class="text-sm text-amber-600 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">A change request is already pending. You can submit a new one after it's reviewed.</p>
-            @endif
-        </div>
-    </div>
-
     {{-- ── Products ── --}}
     <div class="bg-white rounded-2xl border border-gray-100">
         <div class="px-5 py-4 border-b border-gray-50 flex items-center justify-between">
