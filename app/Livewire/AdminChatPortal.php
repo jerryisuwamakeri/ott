@@ -14,8 +14,7 @@ class AdminChatPortal extends Component
     public string $buyerSearch = '';
     public string $newBuyerMessage = '';
     public string $statusUpdate = '';
-    public string $usdAmount = '';    // admin enters USD
-    public string $paymentAmount = ''; // BTC amount sent to buyer (calculated)
+    public string $paymentAmount = '';
 
     public function selectConversation(int $convId): void
     {
@@ -26,7 +25,6 @@ class AdminChatPortal extends Component
         $conv = Conversation::find($convId);
         if ($conv) {
             $this->statusUpdate  = $conv->status;
-            $this->usdAmount     = '';
             $this->paymentAmount = $conv->payment_amount ? (string) $conv->payment_amount : '';
 
             $conv->messages()
@@ -62,16 +60,12 @@ class AdminChatPortal extends Component
      * Admin enters a BTC amount and sends their BTC wallet address to the buyer in chat.
      * The buyer sends BTC manually, then notifies admin. Admin confirms receipt manually.
      */
-    public function sendPaymentRequest(): void
+    public function sendPaymentRequest(float $usd): void
     {
-        $this->validate([
-            'usdAmount' => 'required|numeric|min:0.01|max:999999',
-        ]);
+        if ($usd <= 0 || $usd > 999999) return;
 
         $conv = Conversation::find($this->activeBuyerConvId);
         if (!$conv) return;
-
-        $usd         = (float) $this->usdAmount;
         $btcService  = app(BtcRateService::class);
         $rate        = $btcService->getEffectiveRate();
         $amount      = $rate ? round($usd / $rate, 8) : null;
@@ -99,7 +93,6 @@ class AdminChatPortal extends Component
         ]);
 
         $this->statusUpdate = 'awaiting_payment';
-        $this->usdAmount    = '';
 
         app(NotificationService::class)->notify(
             $conv->buyer,

@@ -113,9 +113,9 @@
                              return v > 0 && this.rate > 0 ? (v / this.rate).toFixed(8) : null;
                          },
                          submit() {
-                             if (!this.usd || parseFloat(this.usd) <= 0) return;
-                             $wire.set('usdAmount', this.usd);
-                             $wire.sendPaymentRequest();
+                             const v = parseFloat(this.usd);
+                             if (!v || v <= 0) return;
+                             $wire.sendPaymentRequest(v).then(() => { this.usd = ''; });
                          }
                      }">
 
@@ -158,7 +158,6 @@
                             <span wire:loading wire:target="sendPaymentRequest">…</span>
                         </button>
                     </div>
-                    @error('usdAmount') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                 </div>
             @endif
 
