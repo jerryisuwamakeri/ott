@@ -17,6 +17,8 @@ A personal marketplace where every order is handled by a real admin. Buyers chat
 9. [Demo Credentials](#demo-credentials)
 10. [Environment Variables](#environment-variables)
 11. [Payments & Fees](#payments--fees)
+12. [Security](#security)
+13. [Email Notifications](#email-notifications)
 
 ---
 
@@ -28,7 +30,7 @@ OTT is a three-party marketplace:
 - **Admin** coordinates every transaction between buyer and seller personally
 - **Sellers** list products, receive buyers through admin, and get paid in cryptocurrency
 
-There is no automated payment gateway. The admin holds funds (crypto) in escrow and releases them to the seller after delivery is confirmed.
+There is no automated payment gateway for orders. The admin holds funds (crypto) in escrow and releases them to the seller after delivery is confirmed. Seller store subscriptions and verification badges are paid automatically via Flutterwave.
 
 ---
 
@@ -70,12 +72,13 @@ Supported: **BTC, USDT, ETH, LTC, BNB, XRP, SOL, DOGE**
 |---|---|---|---|
 | Browse products & stores | ✓ | ✓ | ✓ |
 | Open order chat | ✓ | — | — |
+| Cancel an order | ✓ | — | — |
 | List products | — | ✓ | — |
 | Manage store | — | ✓ | — |
 | Request currency change | — | ✓ | — |
+| Upgrade / pay for plan (Flutterwave) | — | ✓ | — |
 | View seller dashboard | — | ✓ | — |
 | Admin chat portal | — | — | ✓ |
-| Approve subscriptions | — | — | ✓ |
 | Suspend / activate users | — | — | ✓ |
 | Set store currencies | — | — | ✓ |
 | Grant verification badges | — | — | ✓ |
@@ -99,12 +102,8 @@ Access the admin panel at `/admin` after logging in as admin.
 - Update order status (open → awaiting payment → payment received → in progress → completed / cancelled)
 - Send messages to both buyer and seller
 
-### Subscriptions (`/admin/subscriptions/pending`)
-- Review seller subscription payment proofs
-- Confirm or reject store subscriptions and verification subscriptions
-
 ### Verification (`/admin/verification`)
-- Grant the blue verified badge to a store
+- Grant the blue verified badge to a store manually
 - Revoke verification if needed
 - Manual log of all verification actions
 
@@ -130,10 +129,29 @@ Access the admin panel at `/admin` after logging in as admin.
 
 Access the seller dashboard at `/seller/dashboard`.
 
-### Store Setup
-1. Register as a seller — a store record is created automatically
-2. Subscribe to activate the store (`$15/month`)
-3. Optionally apply for the verified badge (`$10/month extra`)
+### Store Plans
+
+The seller dashboard has a two-step upgrade flow — both steps are paid automatically via **Flutterwave inline checkout** (no manual confirmation required):
+
+**Step 1 — Activate Your Store**
+
+| Plan | Price |
+|---|---|
+| Monthly | $15 / month |
+| Quarterly | $40 / 3 months |
+| Annual | $140 / year |
+
+Clicking "Activate" launches the Flutterwave inline payment modal. On success the server verifies the transaction and activates the store subscription immediately.
+
+**Step 2 — Business Verification** *(requires Step 1 to be active)*
+
+| Plan | Price |
+|---|---|
+| 1 Month | $10 / month |
+| 3 Months | $25 / 3 months |
+| 6 Months | $45 / 6 months |
+
+Same Flutterwave inline flow — payment is verified server-side and the verified badge is applied automatically.
 
 ### Products
 - Add products with name, price, description, images (multiple), stock status
@@ -156,12 +174,25 @@ Access the seller dashboard at `/seller/dashboard`.
 
 1. Browse products at `/` or stores at `/stores`
 2. Click a product → view detail page
-3. Click **Order This Product** (must be logged in)
+3. Click **Order This Product** (must be logged in and email verified)
 4. A chat opens with OTT Admin
 5. Chat in real time — admin coordinates the order
 6. Receive a crypto wallet address from admin
 7. Send payment
 8. Receive product / confirm delivery
+
+### Order Cancellation
+
+Buyers can cancel an order at any time before payment is confirmed. A dropdown panel in the chat header offers the following cancellation reasons:
+
+- Changed my mind
+- Found a better price elsewhere
+- Ordered by mistake
+- Taking too long
+- Product no longer needed
+- Other
+
+Once cancelled, the buyer, seller, and admin are notified and the order is closed.
 
 ---
 
@@ -175,6 +206,7 @@ Access the seller dashboard at `/seller/dashboard`.
 | Database | SQLite (dev) / MySQL or PostgreSQL (prod) |
 | File storage | Laravel storage (public disk) |
 | Email | SMTP (Mailtrap for dev, Gmail-compatible for prod) |
+| Payments | Flutterwave (inline JS checkout + server-side verification) |
 | Asset bundling | Vite |
 | Font | Inter (served locally via @fontsource) |
 
@@ -183,7 +215,7 @@ Access the seller dashboard at `/seller/dashboard`.
 ## Local Setup
 
 ### Requirements
-- PHP 8.2+
+- PHP 8.3+
 - Composer
 - Node.js 18+
 - SQLite (default) or MySQL/PostgreSQL
@@ -240,6 +272,8 @@ Open `http://localhost:8000` in your browser.
 
 The demo seller account has an active store ("Demo Store") with the verified badge. Use it to explore the seller dashboard, currency management, and product management.
 
+All demo accounts have email verification pre-confirmed so they work immediately after seeding.
+
 ---
 
 ## Environment Variables
@@ -268,21 +302,71 @@ MAIL_FROM_NAME="OTT Marketplace"
 # MAIL_ENCRYPTION=tls
 # MAIL_USERNAME=your@gmail.com
 # MAIL_PASSWORD=your_gmail_app_password
+
+# Flutterwave (for seller subscription payments)
+FLW_PUBLIC_KEY=your_flutterwave_public_key
+FLW_SECRET_KEY=your_flutterwave_secret_key
+FLW_ENCRYPTION_KEY=your_flutterwave_encryption_key
 ```
 
 ---
 
 ## Payments & Fees
 
-OTT operates on a straightforward fee model:
+### Seller Subscriptions (Flutterwave — automatic)
 
-| Item | Cost |
+| Item | Price |
 |---|---|
-| Store subscription | $15 / month |
-| Verified badge add-on | $10 / month |
-| Platform fee per sale | 10% of transaction value |
+| Store activation — Monthly | $15 / month |
+| Store activation — Quarterly | $40 / 3 months |
+| Store activation — Annual | $140 / year |
+| Verified badge — 1 month | $10 / month |
+| Verified badge — 3 months | $25 / 3 months |
+| Verified badge — 6 months | $45 / 6 months |
 
-Subscriptions are paid by sending crypto to the admin wallet. Admin manually confirms receipt and activates the subscription. Sellers keep **90%** of each completed sale; the platform retains 10%.
+Subscription payments go through the Flutterwave inline checkout. The server verifies the transaction via the Flutterwave API before activating any plan — the client result is never trusted alone.
+
+### Order Payouts (manual, crypto)
+
+| Item | Amount |
+|---|---|
+| Platform fee per sale | 10% of transaction value |
+| Seller payout | 90% of transaction value |
+
+Buyers send crypto to the admin wallet. Admin releases the seller's 90% cut after delivery is confirmed, minus the platform fee.
+
+---
+
+## Security
+
+### Authentication & Access
+- Email verification is required before buyers and sellers can access any transactional routes (order chat, store management, products, subscriptions)
+- Admin routes are protected by a separate `AdminMiddleware` — role check independent of the `verified` middleware
+
+### Password Policy
+All accounts must use a password that meets:
+- Minimum 8 characters
+- Mixed case (upper + lower)
+- At least one number
+- At least one symbol
+- Not found in known data breaches (HaveIBeenPwned check via `uncompromised()`)
+
+### Rate Limiting
+
+| Endpoint | Limit |
+|---|---|
+| `POST /register` | 5 per hour per IP |
+| `POST /chat/{conversation}/send` | 30 per minute per user |
+| `POST /chat/{conversation}/cancel` | 5 per minute per user |
+| `POST /flutterwave/verify-*` | 10 per minute per user |
+| `POST /contact` | 3 per hour per IP |
+| `POST /fcm-token` | 20 per minute per user |
+
+### Payment Verification
+Flutterwave payments are always re-verified server-side using the transaction ID against the Flutterwave API. The inline checkout result passed from the browser is treated as untrusted input.
+
+### Webhook Security
+The Flutterwave webhook route is excluded from CSRF protection and instead verified by the Flutterwave secret hash header.
 
 ---
 
@@ -296,6 +380,7 @@ OTT sends automated emails for the following events:
 | New chat message | The other party in the conversation |
 | Seller linked to order | The seller |
 | Payment confirmed | The buyer |
+| Order cancelled | Admins + linked seller |
 | Subscription activated | The seller |
 | Currency request submitted | All admins |
 | Currency request approved/rejected | The seller |

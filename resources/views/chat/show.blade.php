@@ -9,25 +9,86 @@
     </a>
 
     {{-- Header --}}
+    @php
+        $statusBadge = match($conversation->status) {
+            'open','awaiting_seller','in_progress' => ['bg-green-100 text-green-700', 'In progress'],
+            'awaiting_payment'  => ['bg-orange-100 text-orange-700', 'Payment required'],
+            'payment_confirmed' => ['bg-blue-100 text-blue-700', 'Payment confirmed'],
+            'completed'         => ['bg-gray-100 text-gray-600', 'Completed'],
+            'cancelled'         => ['bg-red-100 text-red-600', 'Cancelled'],
+            default             => ['bg-gray-100 text-gray-600', ucfirst(str_replace('_',' ',$conversation->status))],
+        };
+        $canCancel = !in_array($conversation->status, ['payment_confirmed', 'completed', 'cancelled']);
+    @endphp
     <div class="bg-white rounded-2xl border mb-4 p-4 flex items-center gap-4">
         <div class="w-12 h-12 bg-gray-900 rounded-xl flex items-center justify-center text-white font-black text-lg">J</div>
         <div class="flex-1">
             <p class="font-bold text-gray-900">OTT Admin</p>
             <p class="text-xs text-gray-500">Your personal order assistant</p>
         </div>
-        @php
-            $statusBadge = match($conversation->status) {
-                'open','awaiting_seller','in_progress' => ['bg-green-100 text-green-700', 'In progress'],
-                'awaiting_payment'  => ['bg-orange-100 text-orange-700', 'Payment required'],
-                'payment_confirmed' => ['bg-blue-100 text-blue-700', 'Payment confirmed'],
-                'completed'         => ['bg-gray-100 text-gray-600', 'Completed'],
-                'cancelled'         => ['bg-red-100 text-red-600', 'Cancelled'],
-                default             => ['bg-gray-100 text-gray-600', ucfirst(str_replace('_',' ',$conversation->status))],
-            };
-        @endphp
         <span class="text-xs px-2.5 py-1 rounded-full font-semibold {{ $statusBadge[0] }}">
             {{ $statusBadge[1] }}
         </span>
+        @if($canCancel)
+            <div x-data="{ open: false, reason: '' }" class="relative">
+                <button @click="open = !open"
+                        class="text-xs text-red-400 hover:text-red-600 font-medium px-2.5 py-1.5 rounded-lg hover:bg-red-50 transition-colors flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    Cancel order
+                </button>
+
+                <div x-show="open"
+                     x-transition:enter="transition ease-out duration-100"
+                     x-transition:enter-start="opacity-0 scale-95"
+                     x-transition:enter-end="opacity-100 scale-100"
+                     x-transition:leave="transition ease-in duration-75"
+                     x-transition:leave-start="opacity-100 scale-100"
+                     x-transition:leave-end="opacity-0 scale-95"
+                     @click.away="open = false"
+                     style="display:none"
+                     class="absolute right-0 top-full mt-2 w-72 bg-white rounded-2xl shadow-xl border border-gray-100 p-4 z-50">
+
+                    <p class="text-sm font-bold text-gray-900 mb-1">Cancel this order?</p>
+                    <p class="text-xs text-gray-500 mb-3">Please tell us why — this helps us improve.</p>
+
+                    <p class="text-xs font-semibold text-gray-600 mb-2">Reason</p>
+                    <div class="space-y-1.5 mb-4">
+                        @foreach([
+                            'Changed my mind',
+                            'Found a better price elsewhere',
+                            'Ordered by mistake',
+                            'Taking too long to process',
+                            'Product no longer needed',
+                            'Other',
+                        ] as $r)
+                            <label class="flex items-center gap-2.5 cursor-pointer group">
+                                <input type="radio" name="cancel_reason_{{ $conversation->id }}"
+                                       value="{{ $r }}"
+                                       x-model="reason"
+                                       class="accent-red-500 flex-shrink-0">
+                                <span class="text-sm text-gray-700 group-hover:text-gray-900">{{ $r }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+
+                    <form method="POST" action="{{ route('chat.cancel', $conversation) }}" x-ref="cancelForm">
+                        @csrf
+                        <input type="hidden" name="reason" :value="reason">
+                        <div class="flex gap-2">
+                            <button type="button" @click="open = false"
+                                    class="flex-1 text-xs font-semibold text-gray-500 hover:text-gray-800 border border-gray-200 rounded-xl py-2 transition-colors">
+                                Keep order
+                            </button>
+                            <button type="button"
+                                    @click="if(reason) $refs.cancelForm.submit(); else alert('Please select a reason.')"
+                                    class="flex-1 text-xs font-bold bg-red-500 hover:bg-red-600 text-white rounded-xl py-2 transition-colors">
+                                Confirm cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endif
     </div>
 
     {{-- Product Card --}}

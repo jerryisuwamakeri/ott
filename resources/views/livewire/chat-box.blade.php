@@ -33,15 +33,14 @@
     {{-- Input --}}
     @if(!in_array($this->conversation->status, ['completed', 'cancelled']))
         <div class="border-t border-gray-100 p-3">
-            <form wire:submit="sendMessage" class="flex items-end gap-2">
+            <form wire:submit="sendMessage" class="flex items-end gap-2" x-data>
                 <textarea
                     wire:model="body"
                     rows="1"
                     placeholder="Type a message…"
                     class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                     style="max-height: 120px;"
-                    x-data
-                    x-on:keydown.enter.prevent="if(!$event.shiftKey) { $wire.sendMessage() }"
+                    @keydown.enter.prevent="if(!$event.shiftKey) $wire.sendMessage()"
                 ></textarea>
                 <button type="submit"
                     class="w-10 h-10 bg-gray-900 hover:bg-gray-700 text-white rounded-xl flex items-center justify-center flex-shrink-0 transition-colors"

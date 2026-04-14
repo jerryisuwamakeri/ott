@@ -7,13 +7,6 @@ use Livewire\Component;
 
 class NotificationBell extends Component
 {
-    public bool $open = false;
-
-    public function toggleOpen(): void
-    {
-        $this->open = !$this->open;
-    }
-
     public function markRead(int $notifId): void
     {
         AppNotification::where('id', $notifId)
@@ -26,7 +19,6 @@ class NotificationBell extends Component
         AppNotification::where('user_id', auth()->id())
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
-        $this->open = false;
     }
 
     public function render()

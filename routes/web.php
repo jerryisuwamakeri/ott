@@ -17,21 +17,22 @@ use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 // ─── Flutterwave Webhook (no CSRF — verified by hash) ────────────────────────
-Route::post('/webhook/flutterwave', [App\Http\Controllers\FlutterwaveController::class, 'webhook'])->name('flutterwave.webhook');
+Route::post('/webhook/flutterwave', [App\Http\Controllers\FlutterwaveController::class, 'webhook'])
+    ->name('flutterwave.webhook');
 
 // ─── Public Routes ───────────────────────────────────────────────────────────
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/stores', [StoreController::class, 'index'])->name('stores.index');
 Route::get('/stores/{store:slug}', [StoreController::class, 'show'])->name('stores.show');
-// NOTE: /products/create must come before the slug route to avoid "create" being treated as a slug
-Route::get('/products/create', [ProductController::class, 'create'])->name('products.create')->middleware(['auth', 'App\Http\Middleware\CheckUserActive', 'App\Http\Middleware\UpdateLastSeen']);
+Route::get('/products/create', [ProductController::class, 'create'])->name('products.create')
+    ->middleware(['auth', 'verified', 'App\Http\Middleware\CheckUserActive', 'App\Http\Middleware\UpdateLastSeen']);
 Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
 
 // Static Pages
 Route::get('/about',   [PageController::class, 'about'])->name('page.about');
 Route::get('/faq',     [PageController::class, 'faq'])->name('page.faq');
 Route::get('/contact', [PageController::class, 'contact'])->name('page.contact');
-Route::post('/contact',[PageController::class, 'contactSubmit'])->name('page.contact.submit');
+Route::post('/contact',[PageController::class, 'contactSubmit'])->middleware('throttle:contact')->name('page.contact.submit');
 Route::get('/terms',   [PageController::class, 'terms'])->name('page.terms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('page.privacy');
 Route::get('/pricing', [PageController::class, 'pricing'])->name('page.pricing');
@@ -46,52 +47,67 @@ Route::middleware(['auth', 'App\Http\Middleware\CheckUserActive', 'App\Http\Midd
         return redirect()->route('chat.my-chats');
     })->name('dashboard');
 
-    // Profile
+    // Profile — no email verification required (user may need to update email)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Buyer: Order Chat
-    Route::get('/order/{product:slug}', [ChatController::class, 'openOrder'])->name('chat.order');
-    Route::get('/my-orders', [ChatController::class, 'myChats'])->name('chat.my-chats');
-    Route::get('/chat/{conversation}', [ChatController::class, 'show'])->name('chat.show');
-    Route::post('/chat/{conversation}/send', [ChatController::class, 'sendMessage'])->name('chat.send');
-    Route::post('/fcm-token', [ChatController::class, 'saveFcmToken'])->name('chat.fcm-token');
+    // ── Routes that require a verified email ──────────────────────────────────
+    Route::middleware('verified')->group(function () {
 
-    // Stores
-    Route::get('/create-store', [StoreController::class, 'create'])->name('stores.create');
-    Route::post('/create-store', [StoreController::class, 'store'])->name('stores.store');
-    Route::get('/stores/{store}/edit', [StoreController::class, 'edit'])->name('stores.edit');
-    Route::patch('/stores/{store}', [StoreController::class, 'update'])->name('stores.update');
+        // Buyer: Order Chat
+        Route::get('/order/{product:slug}', [ChatController::class, 'openOrder'])->name('chat.order');
+        Route::get('/my-orders', [ChatController::class, 'myChats'])->name('chat.my-chats');
+        Route::get('/chat/{conversation}', [ChatController::class, 'show'])->name('chat.show');
+        Route::post('/chat/{conversation}/send', [ChatController::class, 'sendMessage'])
+            ->middleware('throttle:chat-send')->name('chat.send');
+        Route::post('/chat/{conversation}/cancel', [ChatController::class, 'cancelOrder'])
+            ->middleware('throttle:order-cancel')->name('chat.cancel');
 
-    // Seller Dashboard
-    Route::get('/seller/dashboard', [StoreController::class, 'sellerDashboard'])->name('seller.dashboard');
+        // Stores
+        Route::get('/create-store', [StoreController::class, 'create'])->name('stores.create');
+        Route::post('/create-store', [StoreController::class, 'store'])->name('stores.store');
+        Route::get('/stores/{store}/edit', [StoreController::class, 'edit'])->name('stores.edit');
+        Route::patch('/stores/{store}', [StoreController::class, 'update'])->name('stores.update');
 
-    // Products (seller)
-    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
-    Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
-    Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
-    Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+        // Seller Dashboard
+        Route::get('/seller/dashboard', [StoreController::class, 'sellerDashboard'])->name('seller.dashboard');
 
-    // Currency requests (seller)
-    Route::post('/stores/{store}/currency-request', [StoreController::class, 'currencyRequest'])->name('stores.currency-request');
+        // Products (seller)
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
+        Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 
-    // Subscriptions (kept for backwards compat)
-    Route::get('/subscribe/store/{store}', [SubscriptionController::class, 'storeSubscription'])->name('subscription.store');
-    Route::get('/subscribe/verification/{store}', [SubscriptionController::class, 'verificationSubscription'])->name('subscription.verification');
-    Route::post('/subscribe/{store}/pay', [SubscriptionController::class, 'submitPayment'])->name('subscription.submit');
+        // Currency requests (seller)
+        Route::post('/stores/{store}/currency-request', [StoreController::class, 'currencyRequest'])
+            ->name('stores.currency-request');
 
-    // Flutterwave payment callbacks (authenticated — buyer verifies their own payment)
-    Route::post('/flutterwave/verify-subscription', [App\Http\Controllers\FlutterwaveController::class, 'verifySubscription'])->name('flutterwave.verify-subscription');
-    Route::post('/flutterwave/verify-order',        [App\Http\Controllers\FlutterwaveController::class, 'verifyOrderPayment'])->name('flutterwave.verify-order');
+        // Subscriptions
+        Route::get('/subscribe/store/{store}', [SubscriptionController::class, 'storeSubscription'])->name('subscription.store');
+        Route::get('/subscribe/verification/{store}', [SubscriptionController::class, 'verificationSubscription'])->name('subscription.verification');
+        Route::post('/subscribe/{store}/pay', [SubscriptionController::class, 'submitPayment'])->name('subscription.submit');
 
-    // Seller payout BTC address
-    Route::post('/seller/payout/save', function(\Illuminate\Http\Request $request) {
-        $request->validate(['store_id' => 'required|integer', 'payout_btc_address' => 'nullable|string|max:200']);
-        $store = \App\Models\Store::where('id', $request->store_id)->where('user_id', auth()->id())->firstOrFail();
-        $store->update(['payout_btc_address' => trim($request->payout_btc_address ?? '')]);
-        return back()->with('payout_success', 'BTC payout address saved successfully.');
-    })->name('seller.payout.save');
+        // Flutterwave payment callbacks
+        Route::post('/flutterwave/verify-subscription', [App\Http\Controllers\FlutterwaveController::class, 'verifySubscription'])
+            ->middleware('throttle:flw-verify')->name('flutterwave.verify-subscription');
+        Route::post('/flutterwave/verify-order', [App\Http\Controllers\FlutterwaveController::class, 'verifyOrderPayment'])
+            ->middleware('throttle:flw-verify')->name('flutterwave.verify-order');
+
+        // Seller payout BTC address
+        Route::post('/seller/payout/save', function(\Illuminate\Http\Request $request) {
+            $request->validate(['store_id' => 'required|integer', 'payout_btc_address' => 'nullable|string|max:200']);
+            $store = \App\Models\Store::where('id', $request->store_id)->where('user_id', auth()->id())->firstOrFail();
+            $store->update(['payout_btc_address' => trim($request->payout_btc_address ?? '')]);
+            return back()->with('payout_success', 'BTC payout address saved successfully.');
+        })->name('seller.payout.save');
+
+    }); // end verified
+
+    // FCM token — no verification required (notifications should work pre-verification)
+    Route::post('/fcm-token', [ChatController::class, 'saveFcmToken'])
+        ->middleware('throttle:fcm')->name('chat.fcm-token');
+
 });
 
 // ─── Admin Routes ─────────────────────────────────────────────────────────────
@@ -109,7 +125,8 @@ Route::middleware(['auth', 'App\Http\Middleware\AdminMiddleware'])->prefix('admi
     // Chat Portal
     Route::get('/chat', [ChatPortalController::class, 'index'])->name('chat.portal');
     Route::get('/chat/{conversation}', [ChatPortalController::class, 'show'])->name('chat.show');
-    Route::post('/chat/{conversation}/send', [ChatPortalController::class, 'sendMessage'])->name('chat.send');
+    Route::post('/chat/{conversation}/send', [ChatPortalController::class, 'sendMessage'])
+        ->middleware('throttle:chat-send')->name('chat.send');
     Route::post('/chat/{conversation}/link-seller', [ChatPortalController::class, 'linkSeller'])->name('chat.link-seller');
     Route::patch('/chat/{conversation}/status', [ChatPortalController::class, 'updateStatus'])->name('chat.status');
 

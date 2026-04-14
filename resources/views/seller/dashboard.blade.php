@@ -3,18 +3,7 @@
 
 @section('content')
 @php
-    $sub         = $store->activeSubscription;
-    $pendingSub  = \App\Models\StoreSubscription::where('store_id', $store->id)->where('type','store')->where('status','pending')->latest()->first();
-    $pendingVerif= \App\Models\StoreSubscription::where('store_id', $store->id)->where('type','verification')->where('status','pending')->latest()->first();
-    $storePlans  = [
-        'link'   => 'https://flutterwave.com/pay/h3sawlkfgbpb',
-        'amount' => 2.50,
-    ];
-    $verifPlans  = [
-        '1month'  => ['label'=>'1 Month',   'amount'=>7.50,  'link'=>'https://flutterwave.com/pay/njislbgjnnh9', 'discount'=>null, 'saving'=>null,  'months'=>1],
-        '6months' => ['label'=>'6 Months',  'amount'=>34.65, 'link'=>'https://flutterwave.com/pay/qpqtqumc2epa', 'discount'=>23,   'saving'=>10.35, 'months'=>6],
-        '1year'   => ['label'=>'1 Year',    'amount'=>63.00, 'link'=>'https://flutterwave.com/pay/ftgwfvmcaul3', 'discount'=>30,   'saving'=>27.00, 'months'=>12],
-    ];
+    $sub = $store->activeSubscription;
 @endphp
 
 <div class="max-w-5xl mx-auto px-4 py-8 space-y-6">
@@ -47,10 +36,6 @@
                 <span class="inline-flex items-center gap-1.5 bg-green-50 text-green-700 text-xs font-bold px-3 py-1 rounded-full">
                     <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Active
                 </span>
-            @elseif($pendingSub)
-                <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 text-xs font-bold px-3 py-1 rounded-full">
-                    <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span> Pending review
-                </span>
             @else
                 <span class="inline-flex items-center gap-1.5 bg-red-50 text-red-600 text-xs font-bold px-3 py-1 rounded-full">
                     <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span> Inactive
@@ -59,7 +44,6 @@
         </div>
 
         @if($store->is_active && $sub)
-            {{-- Active state --}}
             <div class="px-5 py-4 flex items-center gap-4">
                 <div class="flex-1 grid grid-cols-3 gap-4 text-sm">
                     <div>
@@ -72,163 +56,60 @@
                     </div>
                     <div>
                         <p class="text-xs text-gray-400 mb-0.5">Days left</p>
-                        <p class="font-semibold {{ $sub->expires_at->diffInDays(now()) < 7 ? 'text-orange-500' : 'text-gray-900' }}">
+                        <p class="font-semibold {{ now()->diffInDays($sub->expires_at) < 7 ? 'text-orange-500' : 'text-gray-900' }}">
                             {{ max(0, now()->diffInDays($sub->expires_at)) }} days
                         </p>
                     </div>
                 </div>
-                @if($sub->expires_at->diffInDays(now()) < 7)
-                    <a href="{{ $storePlans['link'] }}" target="_blank" class="btn-accent text-xs px-4 py-2 rounded-xl flex-shrink-0">Renew now</a>
+                @if(now()->diffInDays($sub->expires_at) < 7)
+                    <button onclick="flwPayStore()" class="btn-accent text-xs px-4 py-2 rounded-xl flex-shrink-0">Renew $2.50</button>
                 @endif
             </div>
-
-        @elseif($pendingSub)
-            {{-- Pending proof review --}}
-            <div class="px-5 py-5 flex items-start gap-4">
-                <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-                <div>
-                    <p class="text-sm font-semibold text-gray-900">Payment proof submitted</p>
-                    <p class="text-xs text-gray-500 mt-0.5">Submitted {{ $pendingSub->created_at->diffForHumans() }} · Admin is reviewing your proof. You'll be notified when activated.</p>
-                    @if($pendingSub->payment_proof)
-                        <a href="{{ asset('storage/'.$pendingSub->payment_proof) }}" target="_blank"
-                           class="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-900 mt-2 underline underline-offset-2">
-                            View uploaded proof
-                        </a>
-                    @endif
-                </div>
-            </div>
-
         @else
-            {{-- Subscribe form inline --}}
-            <div class="p-5" x-data="{ showForm: false, fileName: '' }">
-                <div class="flex items-start gap-5 mb-5">
-                    <div class="flex-1">
-                        <div class="flex items-baseline gap-1.5 mb-1">
-                            <span class="text-2xl font-bold text-gray-900">$2.50</span>
-                            <span class="text-sm text-gray-400">/ month</span>
-                        </div>
-                        <ul class="space-y-1.5 text-sm text-gray-500">
-                            <li class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Unlimited product listings</li>
-                            <li class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Public store &amp; shareable link</li>
-                            <li class="flex items-center gap-2"><svg class="w-3.5 h-3.5 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Admin-mediated order chat</li>
-                        </ul>
-                    </div>
-                    <div class="flex flex-col gap-2 flex-shrink-0">
-                        <button onclick="flwPayStore()"
-                           class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-colors">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                            Pay $2.50 — Activate Now
-                        </button>
-                        <p class="text-xs text-gray-400 text-center">Instant activation after payment</p>
-                    </div>
-                </div>
-                <div id="store-pay-msg" class="hidden text-sm font-semibold text-green-600 text-center py-2"></div>
+            <div class="px-5 py-4 flex items-center justify-between gap-4">
+                <p class="text-sm text-gray-500">Activate your store to list products and receive orders.</p>
+                <a href="#plans" class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 hover:text-orange-600 transition-colors flex-shrink-0">
+                    Activate — $2.50 →
+                </a>
             </div>
         @endif
     </div>
 
     {{-- ════════════════════════════════════════
-         VERIFICATION SECTION
+         VERIFICATION STATUS CARD
     ════════════════════════════════════════ --}}
-    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden" x-data="{ selectedPlan: '1month', showVerifForm: false, verifFile: '' }">
-        <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-            <div>
-                <p class="text-sm font-bold text-gray-900">Business Verification Badge</p>
-                <p class="text-xs text-gray-400 mt-0.5">Blue ✓ badge · featured in verified stores · more buyer trust</p>
+    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                @if($store->is_verified)
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-900">Business Verification Badge</p>
+                        @php $activeVerifCard = \App\Models\StoreSubscription::where('store_id', $store->id)->where('type','verification')->where('status','active')->latest()->first(); @endphp
+                        <p class="text-xs text-gray-400 mt-0.5">Active{{ $activeVerifCard ? ' · expires ' . $activeVerifCard->expires_at->format('M d, Y') : '' }} · Blue ✓ badge visible on your store</p>
+                    </div>
+                @else
+                    <div class="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-900">Business Verification Badge</p>
+                        <p class="text-xs text-gray-400 mt-0.5">Not verified · Get a blue ✓ badge and priority in search results</p>
+                    </div>
+                @endif
             </div>
             @if($store->is_verified)
-                <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">
+                <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full flex-shrink-0">
                     <span class="w-1.5 h-1.5 bg-blue-500 rounded-full"></span> Verified
                 </span>
-            @elseif($pendingVerif)
-                <span class="inline-flex items-center gap-1.5 bg-purple-50 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">
-                    <span class="w-1.5 h-1.5 bg-purple-400 rounded-full"></span> Pending review
-                </span>
             @else
-                <span class="inline-flex items-center gap-1.5 bg-gray-100 text-gray-500 text-xs font-bold px-3 py-1 rounded-full">
-                    Not verified
-                </span>
+                <a href="#plans" class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 hover:text-orange-600 transition-colors flex-shrink-0">
+                    Get verified →
+                </a>
             @endif
         </div>
-
-        @if($store->is_verified)
-            <div class="px-5 py-4">
-                <p class="text-sm text-gray-600">Your verification badge is active and visible on your store page.</p>
-            </div>
-
-        @elseif($pendingVerif)
-            <div class="px-5 py-5 flex items-start gap-4">
-                <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-                <div>
-                    <p class="text-sm font-semibold text-gray-900">Verification proof under review</p>
-                    <p class="text-xs text-gray-500 mt-0.5">Submitted {{ $pendingVerif->created_at->diffForHumans() }} · {{ $pendingVerif->plan }} plan · ${{ number_format($pendingVerif->amount, 2) }}</p>
-                </div>
-            </div>
-
-        @else
-            <div class="p-5">
-                {{-- Plan cards --}}
-                <div class="grid grid-cols-3 gap-3 mb-5">
-                    {{-- 1 Month --}}
-                    <label :class="selectedPlan === '1month' ? 'border-gray-900 ring-2 ring-gray-900' : 'border-gray-200 hover:border-gray-400'"
-                           class="relative bg-white border rounded-xl p-3.5 cursor-pointer transition-all block">
-                        <input type="radio" value="1month" x-model="selectedPlan" class="sr-only">
-                        <p class="text-xs font-semibold text-gray-400 mb-1">1 Month</p>
-                        <p class="text-lg font-bold text-gray-900">$7.50</p>
-                        <p class="text-xs text-gray-400 mt-0.5">billed once</p>
-                        <div :class="selectedPlan==='1month'?'opacity-100':'opacity-0'"
-                             class="absolute top-3 right-3 w-2.5 h-2.5 bg-gray-900 rounded-full transition-opacity"></div>
-                    </label>
-
-                    {{-- 6 Months --}}
-                    <label :class="selectedPlan === '6months' ? 'border-gray-900 ring-2 ring-gray-900' : 'border-gray-200 hover:border-gray-400'"
-                           class="relative bg-white border rounded-xl p-3.5 cursor-pointer transition-all block">
-                        <input type="radio" value="6months" x-model="selectedPlan" class="sr-only">
-                        <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap">23% OFF</span>
-                        <p class="text-xs font-semibold text-gray-400 mb-1">6 Months</p>
-                        <p class="text-lg font-bold text-gray-900">$34.65</p>
-                        <p class="text-xs text-gray-400 line-through mt-0.5">$45.00</p>
-                        <div :class="selectedPlan==='6months'?'opacity-100':'opacity-0'"
-                             class="absolute top-3 right-3 w-2.5 h-2.5 bg-gray-900 rounded-full transition-opacity"></div>
-                    </label>
-
-                    {{-- 1 Year --}}
-                    <label :class="selectedPlan === '1year' ? 'border-gray-900 ring-2 ring-gray-900' : 'border-gray-200 hover:border-gray-400'"
-                           class="relative bg-white border rounded-xl p-3.5 cursor-pointer transition-all block">
-                        <input type="radio" value="1year" x-model="selectedPlan" class="sr-only">
-                        <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap">30% OFF</span>
-                        <p class="text-xs font-semibold text-gray-400 mb-1">1 Year</p>
-                        <p class="text-lg font-bold text-gray-900">$63.00</p>
-                        <p class="text-xs text-gray-400 line-through mt-0.5">$90.00</p>
-                        <div :class="selectedPlan==='1year'?'opacity-100':'opacity-0'"
-                             class="absolute top-3 right-3 w-2.5 h-2.5 bg-gray-900 rounded-full transition-opacity"></div>
-                    </label>
-                </div>
-
-                {{-- Savings callout for multi-month plans --}}
-                <div x-show="selectedPlan === '6months'" x-cloak class="mb-2 flex items-center gap-2 px-1">
-                    <span class="bg-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-md">23% OFF</span>
-                    <span class="text-sm text-gray-600">You save <strong class="text-gray-900">$10.35</strong> vs monthly</span>
-                </div>
-                <div x-show="selectedPlan === '1year'" x-cloak class="mb-2 flex items-center gap-2 px-1">
-                    <span class="bg-gray-900 text-white text-xs font-bold px-2 py-0.5 rounded-md">30% OFF</span>
-                    <span class="text-sm text-gray-600">You save <strong class="text-gray-900">$27.00</strong> vs monthly</span>
-                </div>
-
-                {{-- FLW inline pay button --}}
-                <button @click="flwPayVerif(selectedPlan)"
-                        class="flex items-center justify-center gap-2 w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl transition-colors text-sm mb-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                    <span x-text="selectedPlan === '1month' ? 'Pay $7.50 — 1 Month' : (selectedPlan === '6months' ? 'Pay $34.65 — 6 Months' : 'Pay $63.00 — 1 Year')"></span>
-                </button>
-                <p class="text-xs text-gray-400 text-center">Instant verification badge after payment · Card, bank &amp; mobile money</p>
-                <div id="verif-pay-msg" class="hidden text-sm font-semibold text-green-600 text-center py-2 mt-2"></div>
-            </div>
-        @endif
     </div>
 
     {{-- ── Stats ── --}}
@@ -421,101 +302,166 @@
     </div>
 
     {{-- ════════════════════════════════════════
-         PLANS OVERVIEW SECTION
+         UPGRADE PLANS SECTION
     ════════════════════════════════════════ --}}
-    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+    <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden" id="plans" x-data="{ verifPlan: '1month' }">
         <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <div>
-                <p class="text-sm font-bold text-gray-900">All Plans</p>
-                <p class="text-xs text-gray-400 mt-0.5">Pay on Flutterwave, upload proof — we activate within 24 hrs</p>
+                <p class="text-sm font-bold text-gray-900">Upgrade Plans</p>
+                <p class="text-xs text-gray-400 mt-0.5">Activation required first · Verification is optional but recommended</p>
             </div>
             <a href="{{ route('page.pricing') }}" class="text-xs font-semibold text-orange-500 hover:text-orange-600 transition-colors">
-                Full pricing page →
+                Full pricing →
             </a>
         </div>
 
-        <div class="p-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="p-5 space-y-5">
 
-            {{-- Store Activation --}}
-            <div class="border border-gray-100 rounded-xl p-4 flex flex-col gap-3">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Store Activation</p>
-                    <p class="text-2xl font-extrabold text-gray-900">$2.50<span class="text-sm font-normal text-gray-400">/mo</span></p>
+            {{-- ── Step 1: Store Activation ── --}}
+            <div class="border {{ $store->is_active ? 'border-green-200 bg-green-50/40' : 'border-gray-200' }} rounded-2xl p-5">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-bold bg-gray-900 text-white px-2 py-0.5 rounded-full">Step 1</span>
+                            @if($store->is_active)
+                                <span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">Active</span>
+                            @else
+                                <span class="text-xs font-bold text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full">Required first step</span>
+                            @endif
+                        </div>
+                        <p class="font-bold text-gray-900">Activate Your Store</p>
+                        <p class="text-xs text-gray-500 mt-0.5">Create your store, list products, and receive orders from buyers worldwide. Paid monthly.</p>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        <p class="text-2xl font-extrabold text-gray-900">$2.50</p>
+                        <p class="text-xs text-gray-400">per month</p>
+                    </div>
                 </div>
-                <ul class="text-xs text-gray-500 space-y-1 flex-1">
-                    <li>✓ Public storefront</li>
-                    <li>✓ Unlimited products</li>
-                    <li>✓ Order dashboard</li>
-                </ul>
-                <a href="https://flutterwave.com/pay/h3sawlkfgbpb" target="_blank" rel="noopener noreferrer"
-                   class="block text-center text-xs font-bold border border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white px-3 py-2 rounded-lg transition-colors">
-                    Pay $2.50
-                </a>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 mb-5 text-sm text-gray-600">
+                    <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-gray-800 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Public storefront on OTT</span>
+                    <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-gray-800 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Unlimited product listings</span>
+                    <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-gray-800 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Order management dashboard</span>
+                    <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-gray-800 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Chat with buyers via admin</span>
+                    <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-gray-800 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> 10% platform fee on orders</span>
+                </div>
+
+                @if($store->is_active && $sub)
+                    <div class="flex items-center gap-3 text-sm">
+                        <span class="flex items-center gap-1.5 text-green-700 font-semibold"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg> Store active · expires {{ $sub->expires_at->format('M d, Y') }}</span>
+                        @if($sub->expires_at->diffInDays(now()) < 7)
+                            <button onclick="flwPayStore()" class="ml-auto text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl transition-colors">
+                                Renew — $2.50
+                            </button>
+                        @endif
+                    </div>
+                @else
+                    <div>
+                        <button onclick="flwPayStore()"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-6 py-3 rounded-xl transition-colors text-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                            Pay $2.50 — Activate Store
+                        </button>
+                        <p class="text-xs text-gray-400 mt-2">Instant activation · Card, bank transfer, mobile money · Powered by Flutterwave</p>
+                        <div id="store-pay-msg" class="hidden text-sm font-semibold text-green-600 py-2 mt-1"></div>
+                    </div>
+                @endif
             </div>
 
-            {{-- Verification 1 Month --}}
-            <div class="border border-gray-100 rounded-xl p-4 flex flex-col gap-3">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Verification · 1 Month</p>
-                    <p class="text-2xl font-extrabold text-gray-900">$7.50</p>
+            {{-- ── Step 2: Business Verification ── --}}
+            <div class="border {{ $store->is_verified ? 'border-blue-200 bg-blue-50/30' : 'border-gray-200' }} rounded-2xl p-5">
+                <div class="flex items-start gap-4 mb-4">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">Step 2</span>
+                            <span class="text-xs font-medium text-gray-400">Optional</span>
+                            @if($store->is_verified)
+                                <span class="text-xs font-bold text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">✓ Verified</span>
+                            @endif
+                        </div>
+                        <p class="font-bold text-gray-900">Business Verification</p>
+                        <p class="text-xs text-gray-500 mt-0.5">Get a verified badge on your store. Buyers trust verified sellers — it increases conversions significantly. Save more with longer plans.</p>
+                    </div>
                 </div>
-                <ul class="text-xs text-gray-500 space-y-1 flex-1">
-                    <li>✓ Verified badge</li>
-                    <li>✓ Priority search</li>
-                    <li>✓ 30 days coverage</li>
-                </ul>
-                <a href="https://flutterwave.com/pay/njislbgjnnh9" target="_blank" rel="noopener noreferrer"
-                   class="block text-center text-xs font-bold border border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white px-3 py-2 rounded-lg transition-colors">
-                    Pay $7.50
-                </a>
+
+                @if($store->is_verified)
+                    @php $activeVerif = \App\Models\StoreSubscription::where('store_id', $store->id)->where('type','verification')->where('status','active')->latest()->first(); @endphp
+                    <div class="flex items-center gap-3 text-sm mb-4">
+                        <span class="flex items-center gap-1.5 text-blue-700 font-semibold"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg> Verified badge active{{ $activeVerif ? ' · expires ' . $activeVerif->expires_at->format('M d, Y') : '' }}</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mb-4">Renew early to extend your coverage — the new period adds on top of your current expiry.</p>
+                @endif
+
+                {{-- Plan selector --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+
+                    {{-- 1 Month --}}
+                    <label :class="verifPlan === '1month' ? 'border-gray-900 ring-2 ring-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-400 bg-white'"
+                           class="relative border rounded-xl p-4 cursor-pointer transition-all block">
+                        <input type="radio" value="1month" x-model="verifPlan" class="sr-only">
+                        <p class="text-xs font-semibold text-gray-400 mb-1">1 Month</p>
+                        <p class="text-xl font-extrabold text-gray-900">$7.50</p>
+                        <p class="text-xs text-gray-400 mt-0.5">billed once</p>
+                        <ul class="text-xs text-gray-500 space-y-1 mt-3">
+                            <li>✓ Verified badge on your store</li>
+                            <li>✓ Priority in search results</li>
+                            <li>✓ 1 month coverage</li>
+                        </ul>
+                        <div :class="verifPlan==='1month'?'opacity-100':'opacity-0'"
+                             class="absolute top-3 right-3 w-2.5 h-2.5 bg-gray-900 rounded-full transition-opacity"></div>
+                    </label>
+
+                    {{-- 6 Months --}}
+                    <label :class="verifPlan === '6months' ? 'border-orange-400 ring-2 ring-orange-400 bg-orange-50/50' : 'border-orange-200 hover:border-orange-400 bg-white'"
+                           class="relative border-2 rounded-xl p-4 cursor-pointer transition-all block">
+                        <input type="radio" value="6months" x-model="verifPlan" class="sr-only">
+                        <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-orange-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap">23% OFF · POPULAR</span>
+                        <p class="text-xs font-semibold text-orange-500 mb-1">6 Months</p>
+                        <p class="text-xl font-extrabold text-gray-900">$34.65</p>
+                        <p class="text-xs text-gray-400 mt-0.5">$5.78/mo · <span class="text-orange-600 font-semibold">Save $10.35</span></p>
+                        <ul class="text-xs text-gray-500 space-y-1 mt-3">
+                            <li>✓ Everything in 1 Month</li>
+                            <li>✓ 6 months coverage</li>
+                            <li>✓ You save $10.35 vs monthly</li>
+                        </ul>
+                        <div :class="verifPlan==='6months'?'opacity-100':'opacity-0'"
+                             class="absolute top-3 right-3 w-2.5 h-2.5 bg-orange-500 rounded-full transition-opacity"></div>
+                    </label>
+
+                    {{-- 1 Year --}}
+                    <label :class="verifPlan === '1year' ? 'border-gray-800 ring-2 ring-gray-800 bg-gray-900' : 'border-gray-700 hover:border-gray-900 bg-gray-900'"
+                           class="relative border-2 rounded-xl p-4 cursor-pointer transition-all block">
+                        <input type="radio" value="1year" x-model="verifPlan" class="sr-only">
+                        <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-white text-gray-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap">30% OFF · BEST VALUE</span>
+                        <p class="text-xs font-semibold text-gray-400 mb-1">1 Year</p>
+                        <p class="text-xl font-extrabold text-white">$63.00</p>
+                        <p class="text-xs text-gray-400 mt-0.5">$5.25/mo · <span class="text-orange-400 font-semibold">Save $27.00</span></p>
+                        <ul class="text-xs text-gray-500 space-y-1 mt-3">
+                            <li>✓ Everything in 6 Months</li>
+                            <li>✓ 12 months coverage</li>
+                            <li>✓ You save $27.00 vs monthly</li>
+                        </ul>
+                        <div :class="verifPlan==='1year'?'opacity-100':'opacity-0'"
+                             class="absolute top-3 right-3 w-2.5 h-2.5 bg-white rounded-full transition-opacity"></div>
+                    </label>
+
+                </div>
+
+                {{-- Dynamic pay button --}}
+                <button @click="flwPayVerif(verifPlan)"
+                        :disabled="{{ $store->is_active ? 'false' : 'true' }}"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-6 py-3 rounded-xl transition-colors text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                    <span x-text="verifPlan === '1month' ? 'Pay $7.50 — 1 Month' : (verifPlan === '6months' ? 'Pay $34.65 — 6 Months' : 'Pay $63.00 — 1 Year')"></span>
+                </button>
+                @if(!$store->is_active)
+                    <p class="text-xs text-amber-600 mt-2">Activate your store first (Step 1) before purchasing a verification badge.</p>
+                @else
+                    <p class="text-xs text-gray-400 mt-2">Instant badge activation · Card, bank transfer, mobile money · Powered by Flutterwave</p>
+                @endif
+                <div id="verif-pay-msg" class="hidden text-sm font-semibold text-green-600 py-2 mt-1"></div>
             </div>
 
-            {{-- Verification 6 Months --}}
-            <div class="border-2 border-orange-300 rounded-xl p-4 flex flex-col gap-3 relative">
-                <div class="absolute -top-2.5 left-3">
-                    <span class="bg-orange-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">23% OFF</span>
-                </div>
-                <div class="mt-1">
-                    <p class="text-xs font-bold text-orange-500 uppercase tracking-wide mb-1">Verification · 6 Months</p>
-                    <p class="text-2xl font-extrabold text-gray-900">$34.65</p>
-                    <p class="text-xs text-orange-600 font-semibold">Save $10.35</p>
-                </div>
-                <ul class="text-xs text-gray-500 space-y-1 flex-1">
-                    <li>✓ Verified badge</li>
-                    <li>✓ Priority search</li>
-                    <li>✓ 6 months coverage</li>
-                </ul>
-                <a href="https://flutterwave.com/pay/qpqtqumc2epa" target="_blank" rel="noopener noreferrer"
-                   class="block text-center text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white px-3 py-2 rounded-lg transition-colors">
-                    Pay $34.65 · Save 23%
-                </a>
-            </div>
-
-            {{-- Verification 1 Year --}}
-            <div class="bg-gray-900 rounded-xl p-4 flex flex-col gap-3 relative">
-                <div class="absolute -top-2.5 left-3">
-                    <span class="bg-white text-gray-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full">30% OFF</span>
-                </div>
-                <div class="mt-1">
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Verification · 1 Year</p>
-                    <p class="text-2xl font-extrabold text-white">$63.00</p>
-                    <p class="text-xs text-orange-400 font-semibold">Save $27.00</p>
-                </div>
-                <ul class="text-xs text-gray-500 space-y-1 flex-1">
-                    <li class="text-gray-400">✓ Verified badge</li>
-                    <li class="text-gray-400">✓ Priority search</li>
-                    <li class="text-gray-400">✓ 12 months coverage</li>
-                </ul>
-                <a href="https://flutterwave.com/pay/ftgwfvmcaul3" target="_blank" rel="noopener noreferrer"
-                   class="block text-center text-xs font-bold bg-white hover:bg-gray-100 text-gray-900 px-3 py-2 rounded-lg transition-colors">
-                    Pay $63.00 · Save 30%
-                </a>
-            </div>
-
-        </div>
-
-        <div class="px-5 pb-4 text-xs text-gray-400 text-center">
-            Payments are processed instantly via Flutterwave. Your plan activates automatically after payment.
         </div>
     </div>
 

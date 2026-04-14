@@ -1,7 +1,7 @@
-<div class="relative" wire:poll.15s="$refresh" x-data="{ open: @entangle('open') }">
+<div class="relative" x-data="{ open: false }" wire:poll.15s="$refresh">
 
     {{-- Bell button --}}
-    <button @click="$wire.toggleOpen()"
+    <button @click="open = !open"
             class="relative flex items-center justify-center w-9 h-9 rounded-xl hover:bg-gray-100 transition-colors">
         <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -23,7 +23,7 @@
          x-transition:leave-start="opacity-100 translate-y-0"
          x-transition:leave-end="opacity-0 translate-y-1"
          @click.away="open = false"
-         style="display:none"
+         wire:ignore.self
          class="fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 top-[68px] sm:top-auto sm:mt-2 sm:w-80 bg-white rounded-2xl shadow-xl shadow-gray-200/80 border border-gray-100 z-[60] overflow-hidden mx-auto sm:mx-0 max-w-sm sm:max-w-none">
 
         <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
@@ -33,7 +33,8 @@
                 @endif
             </p>
             @if($unreadCount > 0)
-                <button wire:click="markAllRead" class="text-xs text-gray-400 hover:text-gray-700 transition-colors">
+                <button @click="$wire.markAllRead().then(() => open = true)"
+                        class="text-xs text-gray-400 hover:text-gray-700 transition-colors">
                     Mark all read
                 </button>
             @endif
@@ -43,40 +44,38 @@
             @forelse($notifications as $notif)
                 <div wire:key="notif-{{ $notif->id }}"
                      class="flex gap-3 px-4 py-3 hover:bg-gray-50 transition-colors {{ $notif->isUnread() ? 'bg-blue-50/50' : '' }}">
-                    {{-- Type icon --}}
+
+                    @php
+                        $iconBg = match($notif->type) {
+                            'new_order'           => 'bg-orange-100 text-orange-600',
+                            'checkout_ready'      => 'bg-blue-100 text-blue-600',
+                            'payment_confirmed'   => 'bg-green-100 text-green-600',
+                            'order_paid'          => 'bg-green-100 text-green-600',
+                            'seller_deliver'      => 'bg-purple-100 text-purple-600',
+                            'seller_linked'       => 'bg-amber-100 text-amber-600',
+                            'subscription_active' => 'bg-green-100 text-green-600',
+                            'verification_active' => 'bg-blue-100 text-blue-600',
+                            'order_cancelled'     => 'bg-red-100 text-red-500',
+                            default               => 'bg-gray-100 text-gray-500',
+                        };
+                        $icon = match($notif->type) {
+                            'payment_confirmed', 'order_paid', 'subscription_active', 'verification_active' => '✓',
+                            'seller_deliver'  => '📦',
+                            'new_order'       => '🛒',
+                            'checkout_ready'  => '💳',
+                            'order_cancelled' => '✕',
+                            default           => '🔔',
+                        };
+                    @endphp
+
                     <div class="flex-shrink-0 mt-0.5">
-                        @php
-                            $iconBg = match($notif->type) {
-                                'new_order'           => 'bg-orange-100 text-orange-600',
-                                'checkout_ready'      => 'bg-blue-100 text-blue-600',
-                                'payment_confirmed'   => 'bg-green-100 text-green-600',
-                                'order_paid'          => 'bg-green-100 text-green-600',
-                                'seller_deliver'      => 'bg-purple-100 text-purple-600',
-                                'seller_linked'       => 'bg-amber-100 text-amber-600',
-                                'subscription_active' => 'bg-green-100 text-green-600',
-                                'verification_active' => 'bg-blue-100 text-blue-600',
-                                default               => 'bg-gray-100 text-gray-500',
-                            };
-                        @endphp
                         <div class="w-8 h-8 rounded-full {{ $iconBg }} flex items-center justify-center text-xs font-bold">
-                            @if(in_array($notif->type, ['payment_confirmed', 'order_paid', 'subscription_active', 'verification_active']))
-                                ✓
-                            @elseif($notif->type === 'seller_deliver')
-                                📦
-                            @elseif($notif->type === 'new_order')
-                                🛒
-                            @elseif($notif->type === 'checkout_ready')
-                                💳
-                            @else
-                                🔔
-                            @endif
+                            {{ $icon }}
                         </div>
                     </div>
 
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm font-semibold text-gray-900 {{ $notif->isUnread() ? '' : 'font-medium' }}">
-                            {{ $notif->title }}
-                        </p>
+                        <p class="text-sm font-semibold text-gray-900">{{ $notif->title }}</p>
                         <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">{{ Str::limit($notif->body, 80) }}</p>
                         <p class="text-xs text-gray-400 mt-1">{{ $notif->created_at->diffForHumans() }}</p>
                     </div>
@@ -92,7 +91,8 @@
                                 View →
                             </a>
                         @else
-                            <button wire:click="markRead({{ $notif->id }})" class="text-xs text-gray-300 hover:text-gray-500">✕</button>
+                            <button @click="$wire.markRead({{ $notif->id }}).then(() => open = true)"
+                                    class="text-xs text-gray-300 hover:text-gray-500">✕</button>
                         @endif
                     </div>
                 </div>

@@ -67,6 +67,9 @@
     }
 }
 
+/* Hide Alpine x-cloak elements until Alpine initialises */
+[x-cloak] { display: none !important; }
+
 /* Scrollbar — thin for horizontal overflow */
 .scrollbar-none {
     scrollbar-width: none;

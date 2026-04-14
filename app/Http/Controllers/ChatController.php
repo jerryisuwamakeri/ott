@@ -109,6 +109,46 @@ class ChatController extends Controller
     }
 
     /**
+     * Buyer cancels their order.
+     */
+    public function cancelOrder(Request $request, Conversation $conversation)
+    {
+        if (auth()->id() !== $conversation->participant_a_id) {
+            abort(403);
+        }
+
+        if (in_array($conversation->status, ['payment_confirmed', 'completed', 'cancelled'])) {
+            return back()->with('error', 'This order cannot be cancelled at this stage.');
+        }
+
+        $request->validate([
+            'reason' => 'required|string|max:200',
+        ]);
+
+        $conversation->update(['status' => 'cancelled', 'last_message_at' => now()]);
+
+        Message::create([
+            'conversation_id' => $conversation->id,
+            'sender_id'       => auth()->id(),
+            'body'            => '🚫 Order cancelled by buyer. Reason: ' . $request->reason,
+        ]);
+
+        // Also cancel the linked seller conversation if one exists
+        Conversation::where('reference_code', $conversation->reference_code)
+            ->where('type', 'admin_seller')
+            ->update(['status' => 'cancelled', 'last_message_at' => now()]);
+
+        app(\App\Services\NotificationService::class)->notifyAdmins(
+            'order_cancelled',
+            'Order cancelled',
+            'Buyer cancelled order #' . $conversation->reference_code . '. Reason: ' . $request->reason,
+            route('admin.chat.portal')
+        );
+
+        return back()->with('info', 'Your order has been cancelled.');
+    }
+
+    /**
      * Save FCM token for push notifications.
      */
     public function saveFcmToken(Request $request)

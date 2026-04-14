@@ -18,11 +18,12 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@ott.com'],
             [
-                'name'      => 'OTT Admin',
-                'username'  => 'ott_admin',
-                'password'  => bcrypt('Admin@OTT2024!'),
-                'role'      => 'admin',
-                'is_active' => true,
+                'name'               => 'OTT Admin',
+                'username'           => 'ott_admin',
+                'password'           => bcrypt('Admin@OTT2024!'),
+                'role'               => 'admin',
+                'is_active'          => true,
+                'email_verified_at'  => now(),
             ]
         );
 
@@ -30,11 +31,12 @@ class DatabaseSeeder extends Seeder
         $seller = User::updateOrCreate(
             ['email' => 'seller@ott.com'],
             [
-                'name'      => 'Demo Seller',
-                'username'  => 'demo_seller',
-                'password'  => bcrypt('Password@123'),
-                'role'      => 'seller',
-                'is_active' => true,
+                'name'               => 'Demo Seller',
+                'username'           => 'demo_seller',
+                'password'           => bcrypt('Password@123'),
+                'role'               => 'seller',
+                'is_active'          => true,
+                'email_verified_at'  => now(),
             ]
         );
 
@@ -57,11 +59,12 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'buyer@ott.com'],
             [
-                'name'      => 'Demo Buyer',
-                'username'  => 'demo_buyer',
-                'password'  => bcrypt('Password@123'),
-                'role'      => 'buyer',
-                'is_active' => true,
+                'name'               => 'Demo Buyer',
+                'username'           => 'demo_buyer',
+                'password'           => bcrypt('Password@123'),
+                'role'               => 'buyer',
+                'is_active'          => true,
+                'email_verified_at'  => now(),
             ]
         );
     }
