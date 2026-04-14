@@ -240,26 +240,36 @@
                     </div>
                 @endif
 
-                {{-- Set custom rate --}}
+                {{-- Set / reset rate --}}
                 <form method="POST" action="{{ route('admin.profile.btc-rate') }}" class="space-y-3">
                     @csrf @method('PATCH')
                     <div>
                         <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">
-                            Set custom rate (USD per 1 BTC)
+                            Custom rate (USD per 1 BTC)
                         </label>
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">$</span>
-                            <input type="number" name="btc_rate_override" step="0.01" min="1"
+                            <input type="number" name="btc_rate_override" id="btc_rate_input" step="0.01" min="1"
                                    value="{{ old('btc_rate_override', $customRate) }}"
                                    placeholder="{{ $liveRate ? number_format($liveRate, 2) : 'e.g. 95000' }}"
                                    class="w-full pl-6 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                         </div>
-                        <p class="text-xs text-gray-400 mt-1.5">Leave blank and save to clear override and use the live rate.</p>
                         @error('btc_rate_override') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                     </div>
-                    <button type="submit" class="btn-primary px-5 py-2.5 w-full">
-                        Save rate
-                    </button>
+
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn-primary flex-1 py-2.5 text-sm">
+                            Save rate
+                        </button>
+                        <button type="submit"
+                                onclick="document.getElementById('btc_rate_input').value = ''"
+                                class="flex-1 py-2.5 text-sm font-semibold rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors">
+                            Reset to live rate
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-400 text-center">
+                        "Reset to live rate" clears your custom rate and uses the CoinGecko market price.
+                    </p>
                 </form>
             </div>
         </div>
