@@ -117,21 +117,22 @@
                 </div>
             @endif
 
-            {{-- Payment request section --}}
+            {{-- Send BTC payment details to buyer --}}
             @if(in_array($activeBuyerConv->status, ['in_progress', 'awaiting_seller', 'open']) && $linkedSellerConvId)
-                <div class="bg-blue-50 border-b border-blue-100 px-4 py-3 flex-shrink-0">
-                    <p class="text-xs font-bold text-blue-800 mb-2">Send Payment Request to Buyer</p>
+                <div class="bg-amber-50 border-b border-amber-100 px-4 py-3 flex-shrink-0">
+                    <p class="text-xs font-bold text-amber-800 mb-1">Send BTC Payment Request</p>
+                    <p class="text-xs text-amber-600 mb-2">Enter the BTC amount. Your saved BTC wallet address will be sent to the buyer automatically.</p>
                     <div class="flex gap-2 items-center">
                         <div class="relative flex-1">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">$</span>
-                            <input wire:model="paymentAmount" type="number" step="0.01" min="0.01"
-                                   placeholder="Amount (USD)"
-                                   class="w-full pl-6 pr-3 py-2 text-sm border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-600">₿</span>
+                            <input wire:model="paymentAmount" type="number" step="0.000001" min="0.000001"
+                                   placeholder="BTC amount"
+                                   class="w-full pl-7 pr-3 py-2 text-sm border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white">
                         </div>
                         <button wire:click="sendPaymentRequest"
                                 wire:loading.attr="disabled"
-                                class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors whitespace-nowrap">
-                            <span wire:loading.remove wire:target="sendPaymentRequest">Send Pay Request</span>
+                                class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors whitespace-nowrap">
+                            <span wire:loading.remove wire:target="sendPaymentRequest">Send to Buyer</span>
                             <span wire:loading wire:target="sendPaymentRequest">Sending…</span>
                         </button>
                     </div>
@@ -140,21 +141,29 @@
             @endif
 
             @if($activeBuyerConv->status === 'awaiting_payment')
-                <div class="bg-orange-50 border-b border-orange-100 px-4 py-2.5 flex items-center gap-2 flex-shrink-0">
-                    <span class="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></span>
-                    <p class="text-xs text-orange-700 font-semibold">
-                        Awaiting buyer payment of ${{ number_format($activeBuyerConv->payment_amount, 2) }} USD — payment auto-confirms via Flutterwave
-                    </p>
+                <div class="bg-orange-50 border-b border-orange-100 px-4 py-3 flex-shrink-0">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></span>
+                            <p class="text-xs text-orange-700 font-semibold">
+                                Awaiting BTC payment of {{ $activeBuyerConv->payment_amount }} BTC from buyer
+                            </p>
+                        </div>
+                        <button wire:click="confirmPaymentReceived"
+                                wire:loading.attr="disabled"
+                                wire:confirm="Confirm you have received the BTC payment?"
+                                class="text-xs font-bold bg-green-500 hover:bg-green-600 text-white px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
+                            <span wire:loading.remove wire:target="confirmPaymentReceived">Confirm Receipt</span>
+                            <span wire:loading wire:target="confirmPaymentReceived">Confirming…</span>
+                        </button>
+                    </div>
                 </div>
             @endif
 
             @if($activeBuyerConv->status === 'payment_confirmed')
                 <div class="bg-green-50 border-b border-green-100 px-4 py-2.5 flex items-center gap-2 flex-shrink-0">
                     <span class="w-2 h-2 bg-green-500 rounded-full"></span>
-                    <p class="text-xs text-green-700 font-semibold">
-                        Payment confirmed! Seller notified to deliver.
-                        @if($activeBuyerConv->flw_tx_id) <span class="font-normal text-green-600">· FLW TX: {{ $activeBuyerConv->flw_tx_id }}</span> @endif
-                    </p>
+                    <p class="text-xs text-green-700 font-semibold">BTC payment confirmed. Seller notified to deliver.</p>
                 </div>
             @endif
 

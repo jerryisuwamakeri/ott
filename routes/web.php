@@ -83,11 +83,9 @@ Route::middleware(['auth', 'App\Http\Middleware\CheckUserActive', 'App\Http\Midd
         Route::get('/subscribe/verification/{store}', [SubscriptionController::class, 'verificationSubscription'])->name('subscription.verification');
         Route::post('/subscribe/{store}/pay', [SubscriptionController::class, 'submitPayment'])->name('subscription.submit');
 
-        // Flutterwave payment callbacks
+        // Flutterwave payment callback (subscriptions only — order payments are BTC, confirmed manually by admin)
         Route::post('/flutterwave/verify-subscription', [App\Http\Controllers\FlutterwaveController::class, 'verifySubscription'])
             ->middleware('throttle:flw-verify')->name('flutterwave.verify-subscription');
-        Route::post('/flutterwave/verify-order', [App\Http\Controllers\FlutterwaveController::class, 'verifyOrderPayment'])
-            ->middleware('throttle:flw-verify')->name('flutterwave.verify-order');
 
         // Seller payout BTC address
         Route::post('/seller/payout/save', function(\Illuminate\Http\Request $request) {

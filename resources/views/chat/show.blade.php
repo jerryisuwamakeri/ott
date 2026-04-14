@@ -110,42 +110,53 @@
         </div>
     @endif
 
-    {{-- ══ PAYMENT SECTION (shown when admin requests payment) ══ --}}
+    {{-- ══ PAYMENT SECTION (shown when admin sends BTC payment details) ══ --}}
     @if($conversation->status === 'awaiting_payment' && $conversation->payment_amount)
-        <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-5 mb-4" id="payment-section">
+        @php $adminBtcWallet = \App\Models\User::where('role', 'admin')->value('wallet_btc'); @endphp
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 mb-4">
             <div class="flex items-start gap-3 mb-4">
-                <div class="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#f7931a">
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M23.638 14.904c-1.602 6.43-8.113 10.34-14.542 8.736C2.67 22.05-1.244 15.525.362 9.105 1.962 2.67 8.475-1.243 14.9.358c6.43 1.605 10.342 8.115 8.738 14.546z"/>
                     </svg>
                 </div>
                 <div>
-                    <p class="font-bold text-gray-900 text-sm">Payment Required</p>
-                    <p class="text-xs text-gray-600 mt-0.5">Your order is confirmed. Complete payment to proceed.</p>
+                    <p class="font-bold text-gray-900 text-sm">Bitcoin Payment Required</p>
+                    <p class="text-xs text-gray-600 mt-0.5">Send the exact BTC amount to the address below, then let admin know in chat.</p>
                 </div>
             </div>
 
-            <div class="bg-white rounded-xl p-4 mb-4 border border-orange-100">
+            <div class="bg-white rounded-xl p-4 mb-3 border border-amber-100 space-y-3">
                 <div class="flex items-center justify-between">
+                    <p class="text-xs text-gray-500">Amount due</p>
+                    <p class="text-xl font-extrabold text-gray-900">{{ $conversation->payment_amount }} <span class="text-sm font-semibold text-amber-600">BTC</span></p>
+                </div>
+
+                @if($adminBtcWallet)
                     <div>
-                        <p class="text-xs text-gray-500 mb-0.5">Amount due</p>
-                        <p class="text-3xl font-extrabold text-gray-900">${{ number_format($conversation->payment_amount, 2) }} <span class="text-base font-normal text-gray-400">USD</span></p>
+                        <p class="text-xs text-gray-500 mb-1">Send to this BTC address</p>
+                        <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5" x-data>
+                            <p class="font-mono text-xs text-gray-900 flex-1 break-all">{{ $adminBtcWallet }}</p>
+                            <button @click="navigator.clipboard.writeText('{{ $adminBtcWallet }}').then(() => { $el.textContent = 'Copied!'; setTimeout(() => $el.textContent = 'Copy', 1500) })"
+                                    class="text-xs text-orange-500 hover:text-orange-600 font-semibold flex-shrink-0 transition-colors">
+                                Copy
+                            </button>
+                        </div>
                     </div>
-                    <div class="text-right">
-                        <p class="text-xs text-gray-500 mb-0.5">Order ref</p>
-                        <p class="text-xs font-mono text-gray-700">#{{ $conversation->reference_code }}</p>
-                    </div>
+                @else
+                    <p class="text-xs text-amber-700 bg-amber-100 rounded-lg px-3 py-2">Admin will send you the BTC address in chat shortly.</p>
+                @endif
+
+                <div class="flex items-center justify-between text-xs text-gray-400">
+                    <span>Order ref</span>
+                    <span class="font-mono">#{{ $conversation->reference_code }}</span>
                 </div>
             </div>
 
-            <button onclick="flwPayOrder()"
-                    id="pay-btn"
-                    class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl transition-colors text-sm flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                Pay ${{ number_format($conversation->payment_amount, 2) }} USD — Secure Checkout
-            </button>
-            <p class="text-xs text-gray-400 text-center mt-2">Card, bank transfer, mobile money · Powered by Flutterwave</p>
-            <div id="pay-msg" class="hidden text-sm font-semibold text-center py-2 mt-2"></div>
+            <div class="bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">
+                <p class="text-xs text-blue-700 font-semibold">After sending payment:</p>
+                <p class="text-xs text-blue-600 mt-0.5">Reply in the chat below to notify admin. They will confirm receipt and update your order status.</p>
+            </div>
         </div>
     @endif
 
@@ -166,67 +177,5 @@
 
 </div>
 
-@if($conversation->status === 'awaiting_payment' && $conversation->payment_amount)
-@push('scripts')
-<script src="https://checkout.flutterwave.com/v3.js"></script>
-<script>
-function flwPayOrder() {
-    const btn = document.getElementById('pay-btn');
-    const msgEl = document.getElementById('pay-msg');
-
-    FlutterwaveCheckout({
-        public_key: "{{ config('justinex.flw_public_key') }}",
-        tx_ref: "ORD-{{ $conversation->reference_code }}-" + Date.now(),
-        amount: {{ $conversation->payment_amount }},
-        currency: "USD",
-        payment_options: "card,banktransfer,ussd",
-        customer: {
-            email: "{{ auth()->user()->email }}",
-            name: "{{ auth()->user()->name }}",
-        },
-        customizations: {
-            title: "Order Payment",
-            description: "Order #{{ $conversation->reference_code }} — {{ $conversation->product?->name ?? 'OTT Order' }}",
-            logo: "/logo.jpeg",
-        },
-        callback: function(data) {
-            if (data.status === 'successful') {
-                if (btn) btn.disabled = true;
-                if (msgEl) { msgEl.textContent = 'Verifying payment…'; msgEl.classList.remove('hidden'); msgEl.className = 'text-sm font-semibold text-center py-2 mt-2 text-blue-600'; }
-
-                fetch('/flutterwave/verify-order', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    },
-                    body: JSON.stringify({
-                        transaction_id: data.transaction_id,
-                        tx_ref: data.tx_ref,
-                        conv_ref: "{{ $conversation->reference_code }}"
-                    })
-                })
-                .then(r => r.json())
-                .then(result => {
-                    if (result.success) {
-                        if (msgEl) { msgEl.textContent = '✅ Payment confirmed! Refreshing…'; msgEl.className = 'text-sm font-semibold text-center py-2 mt-2 text-green-600'; }
-                        setTimeout(() => window.location.reload(), 2000);
-                    } else {
-                        if (msgEl) { msgEl.textContent = '⚠️ ' + (result.message || 'Payment recorded. Contact support if not activated.'); msgEl.className = 'text-sm font-semibold text-center py-2 mt-2 text-orange-600'; }
-                        if (btn) btn.disabled = false;
-                    }
-                })
-                .catch(() => {
-                    if (msgEl) { msgEl.textContent = '⚠️ Network error. Your payment may have gone through — contact support with ref: ' + data.tx_ref; msgEl.className = 'text-sm text-center py-2 mt-2 text-red-500'; }
-                    if (btn) btn.disabled = false;
-                });
-            }
-        },
-        onclose: function() {}
-    });
-}
-</script>
-@endpush
-@endif
 
 @endsection
