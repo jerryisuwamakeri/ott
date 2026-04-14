@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminRevenue;
 use App\Models\Order;
 use App\Models\StoreSubscription;
+use App\Services\BtcRateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -65,9 +66,13 @@ class ProfileController extends Controller
             ->take(10)
             ->get();
 
+        $btcService  = app(BtcRateService::class);
+        $liveRate    = $btcService->getLiveRate();
+        $customRate  = $btcService->getOverrideRate();
+
         return view('admin.profile', compact(
             'admin', 'money', 'revenueChart', 'breakdown',
-            'pendingPayouts', 'recentRevenue'
+            'pendingPayouts', 'recentRevenue', 'liveRate', 'customRate'
         ));
     }
 
@@ -102,6 +107,23 @@ class ProfileController extends Controller
         auth()->user()->update($data);
 
         return back()->with('success', 'Bitcoin wallet address saved.');
+    }
+
+    public function updateBtcRate(Request $request)
+    {
+        $request->validate([
+            'btc_rate_override' => ['nullable', 'numeric', 'min:1', 'max:10000000'],
+        ]);
+
+        $service = app(BtcRateService::class);
+        $rate    = $request->filled('btc_rate_override') ? (float) $request->btc_rate_override : null;
+        $service->setOverrideRate($rate);
+
+        $msg = $rate
+            ? 'Custom BTC rate set to $' . number_format($rate, 2) . ' USD.'
+            : 'Custom rate cleared. Live market rate will be used.';
+
+        return back()->with('rate_success', $msg);
     }
 
     public function updatePassword(Request $request)

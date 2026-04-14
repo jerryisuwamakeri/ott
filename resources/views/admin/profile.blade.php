@@ -190,6 +190,79 @@
                 @endif
             </div>
         </div>
+
+        {{-- BTC / USD Rate --}}
+        <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100">
+                <h2 class="font-bold text-gray-900">BTC / USD Rate</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Used to convert USD order amounts to BTC in the chat portal.</p>
+            </div>
+            <div class="p-6 space-y-5">
+
+                {{-- Live rate display --}}
+                <div class="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3 border border-gray-100">
+                    <div>
+                        <p class="text-xs text-gray-500 font-medium">Live market rate</p>
+                        @if($liveRate)
+                            <p class="text-lg font-extrabold text-gray-900 mt-0.5">
+                                ${{ number_format($liveRate, 2) }} <span class="text-sm font-normal text-gray-400">/ BTC</span>
+                            </p>
+                        @else
+                            <p class="text-sm text-red-500 font-semibold mt-0.5">Unavailable — API unreachable</p>
+                        @endif
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-gray-400">Source: CoinGecko</p>
+                        <p class="text-xs text-gray-400">Refreshes every 10 min</p>
+                        @if($customRate)
+                            <span class="text-xs text-amber-600 font-semibold">⚠ Override active</span>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Active rate in use --}}
+                @php $effectiveRate = $customRate ?? $liveRate; @endphp
+                @if($effectiveRate)
+                    <div class="bg-orange-50 border border-orange-100 rounded-xl px-4 py-3">
+                        <p class="text-xs text-orange-700 font-semibold">
+                            Rate currently in use: ${{ number_format($effectiveRate, 2) }} / BTC
+                            @if($customRate) <span class="font-normal">(your custom rate)</span>
+                            @else <span class="font-normal">(live market)</span>
+                            @endif
+                        </p>
+                        <p class="text-xs text-orange-500 mt-0.5">Example: $100 USD = {{ round(100 / $effectiveRate, 8) }} BTC</p>
+                    </div>
+                @endif
+
+                @if(session('rate_success'))
+                    <div class="bg-green-50 border border-green-100 rounded-xl px-4 py-2.5">
+                        <p class="text-xs text-green-700 font-semibold">{{ session('rate_success') }}</p>
+                    </div>
+                @endif
+
+                {{-- Set custom rate --}}
+                <form method="POST" action="{{ route('admin.profile.btc-rate') }}" class="space-y-3">
+                    @csrf @method('PATCH')
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">
+                            Set custom rate (USD per 1 BTC)
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">$</span>
+                            <input type="number" name="btc_rate_override" step="0.01" min="1"
+                                   value="{{ old('btc_rate_override', $customRate) }}"
+                                   placeholder="{{ $liveRate ? number_format($liveRate, 2) : 'e.g. 95000' }}"
+                                   class="w-full pl-6 pr-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1.5">Leave blank and save to clear override and use the live rate.</p>
+                        @error('btc_rate_override') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <button type="submit" class="btn-primary px-5 py-2.5 w-full">
+                        Save rate
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
 
     {{-- ── Pending Seller Payouts ────────────────────────────────────────────── --}}

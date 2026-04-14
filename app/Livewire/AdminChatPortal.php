@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Services\BtcRateService;
 use App\Services\NotificationService;
 use Livewire\Component;
 
@@ -13,7 +14,8 @@ class AdminChatPortal extends Component
     public string $buyerSearch = '';
     public string $newBuyerMessage = '';
     public string $statusUpdate = '';
-    public string $paymentAmount = '';
+    public string $usdAmount = '';    // admin enters USD
+    public string $paymentAmount = ''; // BTC amount sent to buyer (calculated)
 
     public function selectConversation(int $convId): void
     {
@@ -24,6 +26,7 @@ class AdminChatPortal extends Component
         $conv = Conversation::find($convId);
         if ($conv) {
             $this->statusUpdate  = $conv->status;
+            $this->usdAmount     = '';
             $this->paymentAmount = $conv->payment_amount ? (string) $conv->payment_amount : '';
 
             $conv->messages()
@@ -62,14 +65,22 @@ class AdminChatPortal extends Component
     public function sendPaymentRequest(): void
     {
         $this->validate([
-            'paymentAmount' => 'required|numeric|min:0.000001|max:999999',
+            'usdAmount' => 'required|numeric|min:0.01|max:999999',
         ]);
 
         $conv = Conversation::find($this->activeBuyerConvId);
         if (!$conv) return;
 
-        $amount      = (float) $this->paymentAmount;
+        $usd         = (float) $this->usdAmount;
+        $btcService  = app(BtcRateService::class);
+        $rate        = $btcService->getEffectiveRate();
+        $amount      = $rate ? round($usd / $rate, 8) : null;
         $adminWallet = auth()->user()->wallet_btc;
+
+        if (!$amount) {
+            $this->addError('usdAmount', 'BTC rate unavailable. Set a custom rate in your profile first.');
+            return;
+        }
 
         $conv->update([
             'status'          => 'awaiting_payment',
@@ -79,21 +90,22 @@ class AdminChatPortal extends Component
 
         $walletLine = $adminWallet
             ? "\n\nBTC Address: {$adminWallet}"
-            : "\n\n(BTC wallet address not set — please update your admin profile)";
+            : "\n\n(BTC wallet address not configured — contact admin for address)";
 
         Message::create([
             'conversation_id' => $conv->id,
             'sender_id'       => auth()->id(),
-            'body'            => "✅ Order confirmed! Please send exactly {$amount} BTC to complete your order.{$walletLine}\n\nOnce you have sent the payment, reply here so I can confirm receipt.",
+            'body'            => "✅ Order confirmed!\n\nAmount: \${$usd} USD = {$amount} BTC\n\nPlease send exactly {$amount} BTC to complete your order.{$walletLine}\n\nOnce sent, reply here and I will confirm receipt.",
         ]);
 
         $this->statusUpdate = 'awaiting_payment';
+        $this->usdAmount    = '';
 
         app(NotificationService::class)->notify(
             $conv->buyer,
             'checkout_ready',
             'Payment details sent!',
-            'Your order for ' . ($conv->product?->name ?? 'your item') . ' is confirmed. Check the chat for the BTC payment address.',
+            'Your order for ' . ($conv->product?->name ?? 'your item') . ' is confirmed. Check the chat for the BTC payment details.',
             route('chat.show', $conv->id)
         );
     }
@@ -148,6 +160,12 @@ class AdminChatPortal extends Component
             ? Conversation::with(['buyer', 'product', 'store', 'messages.sender'])->find($this->activeBuyerConvId)
             : null;
 
-        return view('livewire.admin-chat-portal', compact('buyerConversations', 'activeBuyerConv'));
+        $btcService  = app(BtcRateService::class);
+        $btcRate     = $btcService->getEffectiveRate();
+        $isOverride  = $btcService->getOverrideRate() !== null;
+
+        return view('livewire.admin-chat-portal', compact(
+            'buyerConversations', 'activeBuyerConv', 'btcRate', 'isOverride'
+        ));
     }
 }

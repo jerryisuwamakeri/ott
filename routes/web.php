@@ -112,6 +112,7 @@ Route::middleware(['auth', 'App\Http\Middleware\AdminMiddleware'])->prefix('admi
     Route::get('/profile',                    [AdminProfileController::class, 'show'])->name('profile');
     Route::patch('/profile',                  [AdminProfileController::class, 'updateProfile'])->name('profile.update');
     Route::patch('/profile/wallets',          [AdminProfileController::class, 'updateWallets'])->name('profile.wallets');
+    Route::patch('/profile/btc-rate',         [AdminProfileController::class, 'updateBtcRate'])->name('profile.btc-rate');
     Route::patch('/profile/password',         [AdminProfileController::class, 'updatePassword'])->name('profile.password');
     Route::patch('/profile/payout/{order}',   [AdminProfileController::class, 'markSellerPaid'])->name('profile.payout.paid');
 

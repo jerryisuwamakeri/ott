@@ -112,7 +112,11 @@
 
     {{-- ══ PAYMENT SECTION (shown when admin sends BTC payment details) ══ --}}
     @if($conversation->status === 'awaiting_payment' && $conversation->payment_amount)
-        @php $adminBtcWallet = \App\Models\User::where('role', 'admin')->value('wallet_btc'); @endphp
+        @php
+            $adminBtcWallet = \App\Models\User::where('role', 'admin')->value('wallet_btc');
+            $btcRate = app(\App\Services\BtcRateService::class)->getEffectiveRate();
+            $usdEquiv = $btcRate ? number_format($conversation->payment_amount * $btcRate, 2) : null;
+        @endphp
         <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 mb-4">
             <div class="flex items-start gap-3 mb-4">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#f7931a">
@@ -128,8 +132,17 @@
 
             <div class="bg-white rounded-xl p-4 mb-3 border border-amber-100 space-y-3">
                 <div class="flex items-center justify-between">
-                    <p class="text-xs text-gray-500">Amount due</p>
-                    <p class="text-xl font-extrabold text-gray-900">{{ $conversation->payment_amount }} <span class="text-sm font-semibold text-amber-600">BTC</span></p>
+                    <div>
+                        <p class="text-xs text-gray-500">Amount due</p>
+                        <p class="text-xl font-extrabold text-gray-900 mt-0.5">{{ $conversation->payment_amount }} <span class="text-sm font-semibold text-amber-600">BTC</span></p>
+                        @if($usdEquiv)
+                            <p class="text-xs text-gray-400 mt-0.5">≈ ${{ $usdEquiv }} USD</p>
+                        @endif
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-gray-500">Order ref</p>
+                        <p class="text-xs font-mono text-gray-700 mt-0.5">#{{ $conversation->reference_code }}</p>
+                    </div>
                 </div>
 
                 @if($adminBtcWallet)

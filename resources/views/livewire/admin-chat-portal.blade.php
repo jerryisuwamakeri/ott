@@ -102,26 +102,46 @@
                 </div>
             @endif
 
-            {{-- Send BTC payment details to buyer --}}
+            {{-- Send payment details to buyer --}}
             @if(in_array($activeBuyerConv->status, ['open', 'in_progress']))
-                <div class="bg-amber-50 border-b border-amber-100 px-4 py-3 flex-shrink-0">
-                    <p class="text-xs font-bold text-amber-800 mb-1">Send BTC Payment Request</p>
-                    <p class="text-xs text-amber-600 mb-2">Enter the BTC amount. Your saved BTC address will be sent to the buyer in chat.</p>
+                <div class="bg-amber-50 border-b border-amber-100 px-4 py-3 flex-shrink-0"
+                     x-data="{ usd: '', get btc() { return this.usd && {{ $btcRate ?? 0 }} > 0 ? (parseFloat(this.usd) / {{ $btcRate ?? 1 }}).toFixed(8) : '—' } }">
+
+                    <div class="flex items-center justify-between mb-1.5">
+                        <p class="text-xs font-bold text-amber-800">Send Payment Request</p>
+                        @if($btcRate)
+                            <span class="text-xs text-gray-500">
+                                1 BTC = <span class="font-semibold text-gray-700">${{ number_format($btcRate, 2) }}</span>
+                                @if($isOverride) <span class="text-amber-600">(custom rate)</span>
+                                @else <span class="text-gray-400">(live)</span>
+                                @endif
+                            </span>
+                        @else
+                            <a href="{{ route('admin.profile') }}" class="text-xs text-red-500 font-semibold">⚠ Set rate in profile</a>
+                        @endif
+                    </div>
+
                     <div class="flex gap-2 items-center">
                         <div class="relative flex-1">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-600">₿</span>
-                            <input wire:model="paymentAmount" type="number" step="0.000001" min="0.000001"
-                                   placeholder="BTC amount"
-                                   class="w-full pl-7 pr-3 py-2 text-sm border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">$</span>
+                            <input wire:model="usdAmount"
+                                   x-model="usd"
+                                   type="number" step="0.01" min="0.01"
+                                   placeholder="USD amount"
+                                   class="w-full pl-6 pr-3 py-2 text-sm border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white">
+                        </div>
+                        <div class="flex-1 bg-white border border-amber-100 rounded-lg px-3 py-2 min-w-0">
+                            <p class="text-[10px] text-gray-400 leading-none mb-0.5">BTC equivalent</p>
+                            <p class="text-sm font-bold text-gray-800" x-text="btc + ' BTC'"></p>
                         </div>
                         <button wire:click="sendPaymentRequest"
                                 wire:loading.attr="disabled"
-                                class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors whitespace-nowrap">
-                            <span wire:loading.remove wire:target="sendPaymentRequest">Send to Buyer</span>
-                            <span wire:loading wire:target="sendPaymentRequest">Sending…</span>
+                                class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors whitespace-nowrap">
+                            <span wire:loading.remove wire:target="sendPaymentRequest">Send</span>
+                            <span wire:loading wire:target="sendPaymentRequest">…</span>
                         </button>
                     </div>
-                    @error('paymentAmount') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    @error('usdAmount') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                 </div>
             @endif
 
