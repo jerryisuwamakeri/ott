@@ -120,7 +120,6 @@ Route::middleware(['auth', 'App\Http\Middleware\AdminMiddleware'])->prefix('admi
     Route::get('/chat/{conversation}', [ChatPortalController::class, 'show'])->name('chat.show');
     Route::post('/chat/{conversation}/send', [ChatPortalController::class, 'sendMessage'])
         ->middleware('throttle:chat-send')->name('chat.send');
-    Route::post('/chat/{conversation}/link-seller', [ChatPortalController::class, 'linkSeller'])->name('chat.link-seller');
     Route::patch('/chat/{conversation}/status', [ChatPortalController::class, 'updateStatus'])->name('chat.status');
 
     // Subscriptions

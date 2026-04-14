@@ -101,10 +101,11 @@ Access the admin panel at `/admin` after logging in as admin.
 - Recent active conversations
 
 ### Chat Portal (`/admin/chat`)
-- See all open buyer chats
-- Link a seller to a buyer conversation
-- Update order status (open → awaiting payment → payment received → in progress → completed / cancelled)
-- Send messages to both buyer and seller
+- See all open buyer inquiries in one list
+- Chat directly with the buyer to coordinate the order
+- Send BTC payment details (amount + wallet address) to the buyer from within the portal
+- Confirm BTC payment receipt manually — notifies the buyer automatically
+- Update order status (open → in progress → awaiting payment → payment confirmed → completed / cancelled)
 
 ### Verification (`/admin/verification`)
 - Grant the blue verified badge to a store manually
