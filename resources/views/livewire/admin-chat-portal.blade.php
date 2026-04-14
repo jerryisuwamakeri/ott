@@ -105,15 +105,29 @@
             {{-- Send payment details to buyer --}}
             @if(in_array($activeBuyerConv->status, ['open', 'in_progress']))
                 <div class="bg-amber-50 border-b border-amber-100 px-4 py-3 flex-shrink-0"
-                     x-data="{ usd: '', get btc() { return this.usd && {{ $btcRate ?? 0 }} > 0 ? (parseFloat(this.usd) / {{ $btcRate ?? 1 }}).toFixed(8) : '—' } }">
+                     x-data="{
+                         usd: '',
+                         rate: {{ $btcRate ?? 0 }},
+                         get btc() {
+                             const v = parseFloat(this.usd);
+                             return v > 0 && this.rate > 0 ? (v / this.rate).toFixed(8) : null;
+                         },
+                         submit() {
+                             if (!this.usd || parseFloat(this.usd) <= 0) return;
+                             $wire.set('usdAmount', this.usd);
+                             $wire.sendPaymentRequest();
+                         }
+                     }">
 
                     <div class="flex items-center justify-between mb-1.5">
                         <p class="text-xs font-bold text-amber-800">Send Payment Request</p>
                         @if($btcRate)
                             <span class="text-xs text-gray-500">
                                 1 BTC = <span class="font-semibold text-gray-700">${{ number_format($btcRate, 2) }}</span>
-                                @if($isOverride) <span class="text-amber-600">(custom rate)</span>
-                                @else <span class="text-gray-400">(live)</span>
+                                @if($isOverride)
+                                    <span class="text-amber-600 ml-1">(custom)</span>
+                                @else
+                                    <span class="text-gray-400 ml-1">(live)</span>
                                 @endif
                             </span>
                         @else
@@ -124,19 +138,22 @@
                     <div class="flex gap-2 items-center">
                         <div class="relative flex-1">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">$</span>
-                            <input wire:model="usdAmount"
-                                   x-model="usd"
+                            <input x-model="usd"
                                    type="number" step="0.01" min="0.01"
                                    placeholder="USD amount"
                                    class="w-full pl-6 pr-3 py-2 text-sm border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white">
                         </div>
                         <div class="flex-1 bg-white border border-amber-100 rounded-lg px-3 py-2 min-w-0">
                             <p class="text-[10px] text-gray-400 leading-none mb-0.5">BTC equivalent</p>
-                            <p class="text-sm font-bold text-gray-800" x-text="btc + ' BTC'"></p>
+                            <p class="text-sm font-bold text-gray-800">
+                                <span x-show="btc" x-text="btc + ' BTC'"></span>
+                                <span x-show="!btc" class="text-gray-300">— BTC</span>
+                            </p>
                         </div>
-                        <button wire:click="sendPaymentRequest"
-                                wire:loading.attr="disabled"
-                                class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors whitespace-nowrap">
+                        <button @click="submit"
+                                :disabled="!btc"
+                                :class="btc ? 'bg-amber-500 hover:bg-amber-600' : 'bg-amber-200 cursor-not-allowed'"
+                                class="text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors whitespace-nowrap">
                             <span wire:loading.remove wire:target="sendPaymentRequest">Send</span>
                             <span wire:loading wire:target="sendPaymentRequest">…</span>
                         </button>
