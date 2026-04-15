@@ -103,9 +103,15 @@ Access the admin panel at `/admin` after logging in as admin.
 ### Chat Portal (`/admin/chat`)
 - See all open buyer inquiries in one list
 - Chat directly with the buyer to coordinate the order
-- Send BTC payment details (amount + wallet address) to the buyer from within the portal
+- Enter a USD amount — live BTC equivalent is calculated instantly using the current rate
+- Send BTC payment details (amount + wallet address) to the buyer in one click
 - Confirm BTC payment receipt manually — notifies the buyer automatically
 - Update order status (open → in progress → awaiting payment → payment confirmed → completed / cancelled)
+
+### BTC Rate Settings (`/admin/profile`)
+- Live BTC/USD rate is pulled from CoinGecko and cached for 10 minutes
+- Admin can set a custom override rate at any time
+- Reset to live rate with one click
 
 ### Verification (`/admin/verification`)
 - Grant the blue verified badge to a store manually
@@ -205,12 +211,15 @@ Once cancelled, the buyer, seller, and admin are notified and the order is close
 | Layer | Technology |
 |---|---|
 | Framework | Laravel 11 |
-| UI | Blade, Tailwind CSS, Alpine.js |
+| UI | Blade, Tailwind CSS, Alpine.js (bundled via Livewire) |
 | Reactive components | Livewire 3 |
+| Real-time | Laravel Echo + Pusher (WebSockets) |
+| Push notifications | Firebase Cloud Messaging (FCM) |
 | Database | SQLite (dev) / MySQL or PostgreSQL (prod) |
 | File storage | Laravel storage (public disk) |
 | Email | SMTP (Mailtrap for dev, Gmail-compatible for prod) |
 | Payments | Flutterwave (inline JS checkout + server-side verification) |
+| BTC rate | CoinGecko live API (10-min cache, admin override available) |
 | Asset bundling | Vite |
 | Font | Inter (served locally via @fontsource) |
 
@@ -390,3 +399,16 @@ OTT sends automated emails for the following events:
 | Account reactivated | The user |
 
 All emails are sent via the configured SMTP server. Failed sends are logged to `storage/logs/laravel.log`.
+
+---
+
+## Changelog
+
+### April 2026
+- Fixed Alpine.js initialisation conflict — Alpine is now exclusively managed by Livewire's bundle; removed standalone `alpinejs` import from `app.js`
+- Fixed notification bell: "Mark all as read" and individual dismiss now update visually immediately without closing the dropdown
+- Fixed admin chat portal: payment Send button now reliably passes the USD amount directly to the server
+- Fixed buyer and admin chat message send — text is passed as a direct method argument, eliminating property-sync race conditions
+- Fixed registration page: `@livewireScripts` was missing from the guest layout, breaking Alpine on `/register`, `/login`, `/forgot-password`, and `/reset-password`
+- Restyled forgot-password and reset-password pages to match the app design system
+- Locked Terms of Service and Privacy Policy "last updated" date to April 1, 2026

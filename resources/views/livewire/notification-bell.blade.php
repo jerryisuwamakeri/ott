@@ -1,4 +1,4 @@
-<div class="relative" x-data="{ open: false }" wire:poll.15s="$refresh">
+<div class="relative" x-data="{ open: false, allRead: false, readIds: [] }" wire:poll.15s="$refresh">
 
     {{-- Bell button --}}
     <button @click="open = !open"
@@ -8,7 +8,8 @@
                   d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
         </svg>
         @if($unreadCount > 0)
-            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none">
+            <span x-show="!allRead"
+                  class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none">
                 {{ $unreadCount > 9 ? '9+' : $unreadCount }}
             </span>
         @endif
@@ -29,11 +30,13 @@
         <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
             <p class="text-sm font-bold text-gray-900">Notifications
                 @if($unreadCount > 0)
-                    <span class="ml-1.5 text-xs bg-red-100 text-red-600 font-bold px-2 py-0.5 rounded-full">{{ $unreadCount }} new</span>
+                    <span x-show="!allRead" class="ml-1.5 text-xs bg-red-100 text-red-600 font-bold px-2 py-0.5 rounded-full">{{ $unreadCount }} new</span>
                 @endif
             </p>
             @if($unreadCount > 0)
-                <button @click="$wire.markAllRead().then(() => open = true)"
+                <button wire:click="markAllRead"
+                        @click="allRead = true"
+                        x-show="!allRead"
                         class="text-xs text-gray-400 hover:text-gray-700 transition-colors">
                     Mark all read
                 </button>
@@ -43,7 +46,8 @@
         <div class="max-h-80 overflow-y-auto divide-y divide-gray-50">
             @forelse($notifications as $notif)
                 <div wire:key="notif-{{ $notif->id }}"
-                     class="flex gap-3 px-4 py-3 hover:bg-gray-50 transition-colors {{ $notif->isUnread() ? 'bg-blue-50/50' : '' }}">
+                     class="flex gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
+                     :class="(!allRead && !readIds.includes({{ $notif->id }}) && {{ $notif->isUnread() ? 'true' : 'false' }}) ? 'bg-blue-50/50' : ''">
 
                     @php
                         $iconBg = match($notif->type) {
@@ -82,16 +86,19 @@
 
                     <div class="flex flex-col items-end gap-1 flex-shrink-0">
                         @if($notif->isUnread())
-                            <span class="w-2 h-2 bg-blue-500 rounded-full mt-1.5"></span>
+                            <span x-show="!allRead && !readIds.includes({{ $notif->id }})"
+                                  class="w-2 h-2 bg-blue-500 rounded-full mt-1.5"></span>
                         @endif
                         @if($notif->link)
                             <a href="{{ $notif->link }}"
                                wire:click="markRead({{ $notif->id }})"
+                               @click="readIds.push({{ $notif->id }})"
                                class="text-xs text-orange-500 hover:text-orange-600 font-medium whitespace-nowrap">
                                 View →
                             </a>
                         @else
-                            <button @click="$wire.markRead({{ $notif->id }}).then(() => open = true)"
+                            <button wire:click="markRead({{ $notif->id }})"
+                                    @click="readIds.push({{ $notif->id }})"
                                     class="text-xs text-gray-300 hover:text-gray-500">✕</button>
                         @endif
                     </div>

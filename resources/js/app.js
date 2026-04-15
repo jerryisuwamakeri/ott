@@ -1,12 +1,8 @@
 import './bootstrap';
 
-import Alpine from 'alpinejs';
 import { initPushNotifications } from './notifications';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
-
-window.Alpine = Alpine;
-Alpine.start();
 
 // ─── Laravel Echo (Real-time WebSockets) ─────────────────────────────────────
 window.Pusher = Pusher;

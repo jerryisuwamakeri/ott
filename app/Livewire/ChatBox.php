@@ -16,21 +16,21 @@ class ChatBox extends Component
         $this->conversation = $conversation;
     }
 
-    public function sendMessage(): void
+    public function sendMessage(string $text): void
     {
+        $text = trim($text);
+        if ($text === '') return;
+
         $user = auth()->user();
 
-        // Auth check
         if ($user->id !== $this->conversation->participant_a_id && !$user->isAdmin()) {
             return;
         }
 
-        $this->validate(['body' => 'required|string|max:5000']);
-
         $message = Message::create([
             'conversation_id' => $this->conversation->id,
             'sender_id'       => $user->id,
-            'body'            => trim($this->body),
+            'body'            => $text,
         ]);
 
         $this->conversation->update(['last_message_at' => now()]);
@@ -40,8 +40,6 @@ class ChatBox extends Component
         } catch (\Throwable $e) {
             \Log::warning('ChatBox notification failed: ' . $e->getMessage());
         }
-
-        $this->body = '';
     }
 
     public function render()

@@ -111,11 +111,6 @@
                          get btc() {
                              const v = parseFloat(this.usd);
                              return v > 0 && this.rate > 0 ? (v / this.rate).toFixed(8) : null;
-                         },
-                         submit() {
-                             const v = parseFloat(this.usd);
-                             if (!v || v <= 0) return;
-                             $wire.sendPaymentRequest(v).then(() => { this.usd = ''; });
                          }
                      }">
 
@@ -150,14 +145,15 @@
                                 <span x-show="!btc" class="text-gray-300">— BTC</span>
                             </p>
                         </div>
-                        <button @click="submit"
-                                :disabled="!btc"
-                                :class="btc ? 'bg-amber-500 hover:bg-amber-600' : 'bg-amber-200 cursor-not-allowed'"
-                                class="text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors whitespace-nowrap">
-                            <span wire:loading.remove wire:target="sendPaymentRequest">Send</span>
-                            <span wire:loading wire:target="sendPaymentRequest">…</span>
+                        <button @click="const v = parseFloat(usd); if(v > 0) { $wire.sendPaymentRequest(v); usd = ''; }"
+                                :disabled="!usd || parseFloat(usd) <= 0"
+                                class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">
+                            Send
                         </button>
                     </div>
+                    @error('paymentRequest')
+                        <p class="text-xs text-red-600 mt-1.5">{{ $message }}</p>
+                    @enderror
                 </div>
             @endif
 
@@ -209,15 +205,17 @@
 
             {{-- Send message --}}
             @if(!in_array($activeBuyerConv->status, ['completed', 'cancelled']))
-                <div class="bg-white border-t border-gray-100 p-3 flex-shrink-0">
-                    <div class="flex gap-2 items-end" x-data>
-                        <textarea wire:model="newBuyerMessage" placeholder="Reply to buyer…" rows="1"
+                <div class="bg-white border-t border-gray-100 p-3 flex-shrink-0" x-data="{ msg: '' }">
+                    <div class="flex gap-2 items-end">
+                        <textarea x-model="msg"
+                            placeholder="Reply to buyer…" rows="1"
                             class="flex-1 border border-gray-200 rounded-xl px-3 py-2.5 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-gray-900"
-                            @keydown.enter.prevent="if(!$event.shiftKey) $wire.sendBuyerMessage()"></textarea>
-                        <button wire:click="sendBuyerMessage" wire:loading.attr="disabled"
-                            class="w-10 h-10 bg-gray-900 hover:bg-gray-700 text-white rounded-xl flex items-center justify-center flex-shrink-0 transition-colors">
-                            <svg wire:loading.remove wire:target="sendBuyerMessage" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                            <svg wire:loading wire:target="sendBuyerMessage" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                            @keydown.enter.prevent="if(!$event.shiftKey && msg.trim()) { $wire.sendBuyerMessage(msg); msg = ''; }"></textarea>
+                        <button type="button"
+                            @click="if(msg.trim()) { $wire.sendBuyerMessage(msg); msg = ''; }"
+                            :disabled="!msg.trim()"
+                            class="w-10 h-10 bg-gray-900 hover:bg-gray-700 text-white rounded-xl flex items-center justify-center flex-shrink-0 transition-colors disabled:opacity-50">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                         </button>
                     </div>
                 </div>

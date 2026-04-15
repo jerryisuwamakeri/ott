@@ -15,12 +15,14 @@ class AdminChatPortal extends Component
     public string $newBuyerMessage = '';
     public string $statusUpdate = '';
     public string $paymentAmount = '';
+    public string $usdAmount = '';
 
     public function selectConversation(int $convId): void
     {
         $this->activeBuyerConvId = $convId;
         $this->newBuyerMessage   = '';
         $this->paymentAmount     = '';
+        $this->usdAmount         = '';
 
         $conv = Conversation::find($convId);
         if ($conv) {
@@ -34,9 +36,10 @@ class AdminChatPortal extends Component
         }
     }
 
-    public function sendBuyerMessage(): void
+    public function sendBuyerMessage(string $text): void
     {
-        $this->validate(['newBuyerMessage' => 'required|string|max:5000']);
+        $text = trim($text);
+        if ($text === '') return;
 
         $conv = Conversation::find($this->activeBuyerConvId);
         if (!$conv) return;
@@ -44,10 +47,9 @@ class AdminChatPortal extends Component
         $msg = Message::create([
             'conversation_id' => $conv->id,
             'sender_id'       => auth()->id(),
-            'body'            => trim($this->newBuyerMessage),
+            'body'            => $text,
         ]);
         $conv->update(['last_message_at' => now()]);
-        $this->newBuyerMessage = '';
 
         try {
             app(NotificationService::class)->notifyNewMessage($msg, $conv);
@@ -72,7 +74,7 @@ class AdminChatPortal extends Component
         $adminWallet = auth()->user()->wallet_btc;
 
         if (!$amount) {
-            $this->addError('usdAmount', 'BTC rate unavailable. Set a custom rate in your profile first.');
+            $this->addError('paymentRequest', 'BTC rate unavailable. Set a custom rate in your profile first.');
             return;
         }
 

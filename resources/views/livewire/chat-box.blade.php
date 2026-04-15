@@ -32,23 +32,23 @@
 
     {{-- Input --}}
     @if(!in_array($this->conversation->status, ['completed', 'cancelled']))
-        <div class="border-t border-gray-100 p-3">
-            <form wire:submit="sendMessage" class="flex items-end gap-2" x-data>
+        <div class="border-t border-gray-100 p-3" x-data="{ body: '' }">
+            <div class="flex items-end gap-2">
                 <textarea
-                    wire:model="body"
+                    x-model="body"
                     rows="1"
                     placeholder="Type a message…"
                     class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                     style="max-height: 120px;"
-                    @keydown.enter.prevent="if(!$event.shiftKey) $wire.sendMessage()"
+                    @keydown.enter.prevent="if(!$event.shiftKey && body.trim()) { $wire.sendMessage(body); body = ''; }"
                 ></textarea>
-                <button type="submit"
-                    class="w-10 h-10 bg-gray-900 hover:bg-gray-700 text-white rounded-xl flex items-center justify-center flex-shrink-0 transition-colors"
-                    wire:loading.attr="disabled">
-                    <svg wire:loading.remove class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                    <svg wire:loading class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                <button type="button"
+                    @click="if(body.trim()) { $wire.sendMessage(body); body = ''; }"
+                    :disabled="!body.trim()"
+                    class="w-10 h-10 bg-gray-900 hover:bg-gray-700 text-white rounded-xl flex items-center justify-center flex-shrink-0 transition-colors disabled:opacity-50">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                 </button>
-            </form>
+            </div>
             <p class="text-xs text-gray-400 mt-1.5 px-1">Enter to send · Shift+Enter for new line</p>
         </div>
     @else

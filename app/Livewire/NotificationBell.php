@@ -3,10 +3,12 @@
 namespace App\Livewire;
 
 use App\Models\AppNotification;
+use Livewire\Attributes\Renderless;
 use Livewire\Component;
 
 class NotificationBell extends Component
 {
+    #[Renderless]
     public function markRead(int $notifId): void
     {
         AppNotification::where('id', $notifId)
@@ -14,6 +16,7 @@ class NotificationBell extends Component
             ->update(['read_at' => now()]);
     }
 
+    #[Renderless]
     public function markAllRead(): void
     {
         AppNotification::where('user_id', auth()->id())

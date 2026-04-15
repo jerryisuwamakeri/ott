@@ -9,7 +9,7 @@
     <div class="max-w-3xl mx-auto px-6">
         <p class="section-label">Legal</p>
         <h1 class="text-4xl font-bold text-gray-900 mb-3">Terms of Service</h1>
-        <p class="text-sm text-gray-400">Last updated: {{ date('F j, Y') }}</p>
+        <p class="text-sm text-gray-400">Last updated: April 1, 2026</p>
     </div>
 </section>
 
