@@ -65,42 +65,30 @@
         function imagePreview() {
             return {
                 previews: [],
-                files: [],
                 init() {},
                 handleFiles(e) {
-                    const incoming = Array.from(e.target.files);
-                    this.addFiles(incoming);
-                    // Reset input so change fires again if same file selected
-                    e.target.value = '';
-                    this.syncInput(e.target.closest('form'));
-                },
-                handleDrop(e) {
-                    const incoming = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
-                    this.addFiles(incoming);
-                    this.syncInput(this.$el.querySelector('form'));
-                },
-                addFiles(incoming) {
-                    const remaining = 5 - this.files.length;
-                    const toAdd = incoming.slice(0, remaining);
-                    toAdd.forEach(file => {
-                        this.files.push(file);
+                    const files = Array.from(e.target.files).slice(0, 5);
+                    this.previews = [];
+                    files.forEach(file => {
                         const reader = new FileReader();
-                        reader.onload = e => this.previews.push(e.target.result);
+                        reader.onload = ev => this.previews.push(ev.target.result);
                         reader.readAsDataURL(file);
                     });
                 },
-                removePreview(index) {
-                    this.previews.splice(index, 1);
-                    this.files.splice(index, 1);
-                    this.syncInput(this.$el.closest('form'));
-                },
-                syncInput(form) {
-                    if (!form) return;
-                    // Rebuild a DataTransfer to keep the file input in sync
-                    const dt = new DataTransfer();
-                    this.files.forEach(f => dt.items.add(f));
+                handleDrop(e) {
                     const input = this.$el.querySelector('input[type=file]');
-                    if (input) input.files = dt.files;
+                    const dt = new DataTransfer();
+                    Array.from(e.dataTransfer.files)
+                        .filter(f => f.type.startsWith('image/'))
+                        .slice(0, 5)
+                        .forEach(f => dt.items.add(f));
+                    input.files = dt.files;
+                    this.previews = [];
+                    Array.from(dt.files).forEach(file => {
+                        const reader = new FileReader();
+                        reader.onload = ev => this.previews.push(ev.target.result);
+                        reader.readAsDataURL(file);
+                    });
                 },
             };
         }

@@ -38,6 +38,10 @@ class Product extends Model
     public function getFirstImageAttribute(): string
     {
         $images = $this->images ?? [];
-        return count($images) > 0 ? asset('storage/' . $images[0]) : asset('images/default-product.png');
+        if (empty($images)) {
+            return 'https://placehold.co/400x400/f3f4f6/9ca3af?text=No+Image';
+        }
+        $img = $images[0];
+        return str_starts_with($img, 'http') ? $img : asset('storage/' . $img);
     }
 }

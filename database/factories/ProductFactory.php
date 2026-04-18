@@ -21,7 +21,7 @@ class ProductFactory extends Factory
             'description' => fake()->sentence(),
             'price'       => fake()->randomFloat(2, 5, 500),
             'currency'    => 'USD',
-            'images'    => ['https://placehold.co/400x400.jpg'],
+            'images'    => [],
             'in_stock'  => true,
             'is_active' => true,
         ];

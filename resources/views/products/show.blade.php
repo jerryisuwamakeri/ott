@@ -12,7 +12,8 @@
             <div class="aspect-[4/5] bg-gray-100 rounded-2xl overflow-hidden mb-3" x-data="{ active: 0 }">
                 @if(count($product->images ?? []) > 0)
                     @foreach($product->images as $i => $img)
-                        <img src="{{ asset('storage/' . $img) }}" class="w-full h-full object-cover" x-show="active === {{ $i }}" alt="{{ $product->name }}">
+                        @php $imgUrl = str_starts_with($img, 'http') ? $img : asset('storage/' . $img); @endphp
+                        <img src="{{ $imgUrl }}" class="w-full h-full object-cover" x-show="active === {{ $i }}" alt="{{ $product->name }}">
                     @endforeach
                 @else
                     <div class="w-full h-full flex items-center justify-center text-gray-300">
