@@ -13,9 +13,6 @@ use Illuminate\Support\Facades\Log;
 
 class FlutterwaveController extends Controller
 {
-    // ─────────────────────────────────────────────────────────────────────────
-    // Subscription payment callback (called from frontend after FLW checkout)
-    // ─────────────────────────────────────────────────────────────────────────
     public function verifySubscription(Request $request)
     {
         $data = $request->validate([
@@ -98,9 +95,6 @@ class FlutterwaveController extends Controller
         return response()->json(['success' => true, 'message' => $notifTitle]);
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Webhook — handles subscription events Flutterwave sends to the server
-    // ─────────────────────────────────────────────────────────────────────────
     public function webhook(Request $request)
     {
         $hash = $request->header('verif-hash');

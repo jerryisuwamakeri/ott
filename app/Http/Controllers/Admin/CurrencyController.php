@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 class CurrencyController extends Controller
 {
-    public const ALL_CURRENCIES = ['BTC', 'USDT', 'ETH', 'LTC', 'BNB', 'XRP', 'SOL', 'DOGE'];
+    public const ALL_CURRENCIES = ['BTC'];
 
     public function index()
     {

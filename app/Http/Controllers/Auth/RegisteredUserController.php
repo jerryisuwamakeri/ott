@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use App\Services\NotificationService;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -46,8 +47,9 @@ class RegisteredUserController extends Controller
         ]);
 
         // Auto-create draft store for sellers
+        $store = null;
         if ($request->role === 'seller' && $request->filled('store_name')) {
-            \App\Models\Store::create([
+            $store = \App\Models\Store::create([
                 'user_id'   => $user->id,
                 'name'      => $request->store_name,
                 'slug'      => \Illuminate\Support\Str::slug($request->store_name) . '-' . substr(uniqid(), -4),
@@ -59,6 +61,14 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
+        // Send welcome email
+        $notif = app(NotificationService::class);
+        if ($store) {
+            $notif->sendWelcomeEmail($user, $store->name, route('subscription.store', $store));
+            return redirect()->route('subscription.store', $store);
+        }
+
+        $notif->sendWelcomeEmail($user);
         return redirect(route('dashboard', absolute: false));
     }
 }

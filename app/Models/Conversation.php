@@ -35,7 +35,7 @@ class Conversation extends Model
 
     public function latestMessage()
     {
-        return $this->hasOne(Message::class)->latestOfMany();
+        return $this->hasOne(Message::class)->latest('created_at');
     }
 
     public function unreadCount(int $userId): int

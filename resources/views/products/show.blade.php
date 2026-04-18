@@ -9,7 +9,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
         {{-- Product Images --}}
         <div>
-            <div class="aspect-square bg-gray-100 rounded-2xl overflow-hidden mb-3" x-data="{ active: 0 }">
+            <div class="aspect-[4/5] bg-gray-100 rounded-2xl overflow-hidden mb-3" x-data="{ active: 0 }">
                 @if(count($product->images ?? []) > 0)
                     @foreach($product->images as $i => $img)
                         <img src="{{ asset('storage/' . $img) }}" class="w-full h-full object-cover" x-show="active === {{ $i }}" alt="{{ $product->name }}">
@@ -28,7 +28,7 @@
                 <img src="{{ $product->store->logo_url }}" class="w-8 h-8 rounded-lg object-cover" alt="">
                 <span class="text-sm text-gray-500 group-hover:text-orange-500">{{ $product->store->name }}</span>
                 @if($product->store->is_verified)
-                    <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                    <svg class="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.5 11.5L9.5 14.5L15.5 8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 @endif
             </a>
 
@@ -48,11 +48,13 @@
             {{-- Order Button --}}
             @if($product->in_stock)
                 @auth
-                    <a href="{{ route('chat.order', $product) }}"
-                        class="w-full block text-center btn-primary font-bold py-4 rounded-2xl text-lg">
-                        Order This Product
-                    </a>
-                    <p class="text-xs text-gray-400 text-center mt-3">Clicking Order opens a chat with OTT admin who will handle your order personally.</p>
+                    @if(!auth()->user()->isAdmin())
+                        <a href="{{ route('chat.order', $product) }}"
+                            class="w-full block text-center btn-primary font-bold py-4 rounded-2xl text-lg">
+                            Order This Product
+                        </a>
+                        <p class="text-xs text-gray-400 text-center mt-3">Clicking Order opens a chat with OTT admin who will handle your order personally.</p>
+                    @endif
                 @else
                     <a href="{{ route('login') }}" class="w-full block text-center btn-primary font-bold py-4 rounded-2xl text-lg">
                         Login to Order
@@ -65,11 +67,14 @@
             @endif
 
             {{-- Bitcoin info --}}
-            <div class="mt-6 p-4 bg-orange-50 rounded-xl flex items-start gap-3">
-                <svg class="w-6 h-6 text-orange-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 17.97L4.58 13.62 11.943 24l7.37-10.38-7.372 4.35h.003zM12.056 0L4.69 12.223l7.365 4.354 7.365-4.35L12.056 0z"/></svg>
+            <div class="mt-6 p-4 bg-gray-50 border border-gray-100 rounded-xl flex items-center gap-3">
+                <svg class="w-8 h-8 flex-shrink-0" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="16" cy="16" r="16" fill="#F7931A"/>
+                    <path d="M22.6 13.9c.3-2.1-1.3-3.2-3.5-4l.7-2.8-1.7-.4-.7 2.7c-.5-.1-.9-.2-1.4-.3l.7-2.7-1.7-.4-.7 2.8c-.4-.1-.8-.2-1.1-.2v0l-2.3-.6-.4 1.8s1.3.3 1.2.3c.7.2.8.6.8 1l-.8 3.3c0 .1.1.1.1.2h-.1l-1.2 4.6c-.1.2-.3.6-.9.4.0.0-1.2-.3-1.2-.3l-.8 2 2.2.5c.4.1.8.2 1.2.3l-.7 2.8 1.7.4.7-2.8c.5.1 1 .3 1.5.4l-.7 2.8 1.7.4.7-2.8c2.9.5 5 .3 5.9-2.3.7-2-.0-3.2-1.5-3.9 1.1-.3 1.9-1 2.1-2.6zM19.2 19.9c-.5 2-3.8 1-4.9.7l.9-3.5c1.1.3 4.5.8 4 2.8zm.5-6.1c-.5 1.8-3.3 1-4.2.7l.8-3.2c.9.2 3.8.7 3.4 2.5z" fill="white"/>
+                </svg>
                 <div>
-                    <p class="font-semibold text-orange-800 text-sm">Bitcoin Payment</p>
-                    <p class="text-orange-700 text-xs mt-0.5">Payment is made via Bitcoin to the admin's wallet after order confirmation. Globally accessible, no banking required.</p>
+                    <p class="font-semibold text-gray-900 text-sm">Paid via Bitcoin</p>
+                    <p class="text-gray-500 text-xs mt-0.5">Payment is sent to the admin's Bitcoin wallet after order confirmation. Globally accessible, no banking required.</p>
                 </div>
             </div>
         </div>

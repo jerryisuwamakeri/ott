@@ -66,7 +66,7 @@ class SubscriptionController extends Controller
             'type'          => 'required|in:store,verification',
             'plan'          => 'nullable|in:1month,6months,1year',
             'payment_ref'   => 'nullable|string|max:200',
-            'payment_proof' => 'required|image|max:5120', // max 5 MB screenshot
+            'payment_proof' => 'required|image|max:15360',
         ]);
 
         // Determine amount based on type + plan

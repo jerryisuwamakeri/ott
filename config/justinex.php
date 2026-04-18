@@ -2,7 +2,7 @@
 
 return [
     'admin_btc_wallet'        => env('ADMIN_BTC_WALLET', ''),
-    'platform_fee_percent'    => (int) env('ADMIN_PLATFORM_FEE_PERCENT', 10),
+    'platform_fee_percent'    => (int) env('ADMIN_PLATFORM_FEE_PERCENT', 3),
     'store_monthly_fee'       => (float) env('STORE_MONTHLY_FEE', 2.50),
     'verification_monthly_fee'=> (float) env('VERIFICATION_MONTHLY_FEE', 7.50),
     'firebase_server_key'     => env('FIREBASE_SERVER_KEY', ''),

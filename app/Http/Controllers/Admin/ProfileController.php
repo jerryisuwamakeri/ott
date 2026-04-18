@@ -83,7 +83,7 @@ class ProfileController extends Controller
         $data = $request->validate([
             'name'   => ['required', 'string', 'max:255'],
             'email'  => ['required', 'email', Rule::unique('users')->ignore($admin->id)],
-            'avatar' => ['nullable', 'image', 'max:2048'],
+            'avatar' => ['nullable', 'image', 'max:15360'],
         ]);
 
         if ($request->hasFile('avatar')) {

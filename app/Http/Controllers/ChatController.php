@@ -50,11 +50,101 @@ class ChatController extends Controller
     }
 
     /**
-     * Show a buyer's conversation.
+     * Buyer opens or resumes a general support chat with admin (no product).
+     */
+    public function buyerContactAdmin()
+    {
+        $user = auth()->user();
+
+        $existing = Conversation::where('participant_a_id', $user->id)
+            ->where('type', 'buyer_admin')
+            ->whereNull('product_id')
+            ->whereNotIn('status', ['completed', 'cancelled'])
+            ->first();
+
+        if ($existing) {
+            return redirect()->route('chat.show', $existing);
+        }
+
+        $conversation = Conversation::create([
+            'participant_a_id' => $user->id,
+            'type'             => 'buyer_admin',
+            'status'           => 'open',
+            'last_message_at'  => now(),
+        ]);
+
+        Message::create([
+            'conversation_id' => $conversation->id,
+            'sender_id'       => $user->id,
+            'body'            => "Hello! I have a general inquiry and would like to speak with admin.",
+        ]);
+
+        $conversation->update(['last_message_at' => now()]);
+
+        try {
+            app(\App\Services\NotificationService::class)->notifyAdmins(
+                'buyer_support',
+                'Buyer support request',
+                $user->name . ' has opened a general support chat.',
+                route('admin.chat.portal')
+            );
+        } catch (\Throwable $e) {
+            \Log::warning('buyerContactAdmin notification failed: ' . $e->getMessage());
+        }
+
+        return redirect()->route('chat.show', $conversation);
+    }
+
+    /**
+     * Seller opens or resumes their support chat with admin.
+     */
+    public function sellerChatAdmin()
+    {
+        if (!auth()->user()->isSeller()) {
+            abort(403);
+        }
+
+        $existing = Conversation::where('participant_a_id', auth()->id())
+            ->where('type', 'seller_admin')
+            ->whereNotIn('status', ['completed', 'cancelled'])
+            ->first();
+
+        if ($existing) {
+            return redirect()->route('chat.show', $existing);
+        }
+
+        $conversation = Conversation::create([
+            'participant_a_id' => auth()->id(),
+            'type'             => 'seller_admin',
+            'status'           => 'open',
+            'last_message_at'  => now(),
+        ]);
+
+        Message::create([
+            'conversation_id' => $conversation->id,
+            'sender_id'       => auth()->id(),
+            'body'            => "Hello Admin, I'd like to get in touch regarding my store.",
+        ]);
+
+        $conversation->update(['last_message_at' => now()]);
+
+        app(\App\Services\NotificationService::class)->notifyAdmins(
+            'seller_support',
+            'Seller support request',
+            auth()->user()->name . ' has opened a support chat.',
+            route('admin.chat.portal')
+        );
+
+        return redirect()->route('chat.show', $conversation);
+    }
+
+    /**
+     * Show a conversation (buyer or seller).
      */
     public function show(Conversation $conversation)
     {
-        if (auth()->id() !== $conversation->participant_a_id && !auth()->user()->isAdmin()) {
+        $user = auth()->user();
+        if ($user->id !== $conversation->participant_a_id && !$user->isAdmin()) {
             abort(403);
         }
 
@@ -74,7 +164,8 @@ class ChatController extends Controller
      */
     public function sendMessage(Request $request, Conversation $conversation)
     {
-        if (auth()->id() !== $conversation->participant_a_id && !auth()->user()->isAdmin()) {
+        $user = auth()->user();
+        if ($user->id !== $conversation->participant_a_id && !$user->isAdmin()) {
             abort(403);
         }
 
@@ -95,13 +186,13 @@ class ChatController extends Controller
     }
 
     /**
-     * List buyer's own conversations.
+     * List the current user's conversations (buyer orders + seller support).
      */
     public function myChats()
     {
         $conversations = Conversation::with(['product', 'latestMessage'])
             ->where('participant_a_id', auth()->id())
-            ->where('type', 'buyer_admin')
+            ->whereIn('type', ['buyer_admin', 'seller_admin'])
             ->orderByDesc('last_message_at')
             ->get();
 

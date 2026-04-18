@@ -25,8 +25,7 @@ class ProfileController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'username' => ['nullable', 'string', 'max:50', 'alpha_dash', Rule::unique('users')->ignore($user->id)],
-            'phone'    => ['nullable', 'string', 'max:30'],
-            'avatar'   => ['nullable', 'image', 'max:2048'],
+            'avatar'   => ['nullable', 'image', 'max:15360'],
         ]);
 
         if ($request->hasFile('avatar')) {

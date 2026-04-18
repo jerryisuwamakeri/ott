@@ -42,7 +42,7 @@
                                 <div>
                                     <div class="flex items-center gap-2 mb-1">
                                         <span class="font-bold text-gray-900">{{ $sub->store->name }}</span>
-                                        <span class="px-2 py-0.5 text-xs rounded-full font-semibold {{ $sub->type === 'store' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700' }}">
+                                        <span class="px-2 py-0.5 text-xs rounded-full font-semibold {{ $sub->type === 'store' ? 'bg-blue-50 text-blue-700' : 'bg-orange-50 text-orange-700' }}">
                                             {{ $sub->type === 'store' ? 'Store Activation' : 'Verification Badge' }}
                                         </span>
                                     </div>

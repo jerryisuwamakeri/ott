@@ -27,65 +27,94 @@
         </ul>
     </div>
 
-    {{-- Step 1: Pay --}}
-    <div class="bg-white border border-gray-200 rounded-2xl p-6 mb-4">
-        <div class="flex items-center gap-3 mb-4">
-            <span class="w-6 h-6 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">1</span>
-            <p class="font-semibold text-gray-900 text-sm">Complete payment on Flutterwave</p>
+    {{-- Payment card --}}
+    <div class="bg-white border border-gray-200 rounded-2xl p-6" id="payment-box">
+        <p class="font-semibold text-gray-900 text-sm mb-1">Complete payment</p>
+        <p class="text-sm text-gray-500 mb-5">Pay securely with card, bank transfer, or mobile money. Your store activates instantly after payment.</p>
+
+        <div id="pay-error" class="hidden bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl px-4 py-3 mb-4"></div>
+
+        <button id="pay-btn"
+                onclick="launchFlutterwave()"
+                class="btn-primary w-full py-3.5 text-sm font-bold flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            Pay ${{ number_format($plan['amount'], 2) }} — Activate Now
+        </button>
+
+        <div id="pay-loading" class="hidden text-center py-4">
+            <svg class="animate-spin w-6 h-6 text-orange-500 mx-auto mb-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+            <p class="text-sm text-gray-500">Verifying payment…</p>
         </div>
-        <p class="text-sm text-gray-500 mb-4 pl-9">Click the button below. You'll be taken to a secure Flutterwave page where you can pay by card, bank transfer or mobile money.</p>
-        <a href="{{ $plan['link'] }}" target="_blank" rel="noopener"
-           class="flex items-center justify-center gap-2 w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl transition-colors text-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-            Pay ${{ number_format($plan['amount'], 2) }} with Flutterwave
-        </a>
-        <p class="text-xs text-gray-400 text-center mt-2">Opens in a new tab</p>
-    </div>
 
-    {{-- Step 2: Upload proof --}}
-    <div class="bg-white border border-gray-200 rounded-2xl p-6">
-        <div class="flex items-center gap-3 mb-4">
-            <span class="w-6 h-6 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">2</span>
-            <p class="font-semibold text-gray-900 text-sm">Upload your payment screenshot</p>
-        </div>
-        <p class="text-sm text-gray-500 mb-5 pl-9">After completing payment, take a screenshot of the confirmation and upload it here. Admin will verify and activate your store.</p>
-
-        <form method="POST" action="{{ route('subscription.submit', $store) }}" enctype="multipart/form-data">
-            @csrf
-            <input type="hidden" name="type" value="store">
-            <input type="hidden" name="plan" value="1month">
-
-            @if($errors->any())
-                <div class="bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl px-4 py-3 mb-4">
-                    {{ $errors->first() }}
-                </div>
-            @endif
-
-            <div class="mb-4" x-data="{ name: '' }">
-                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Payment Screenshot <span class="text-red-400">*</span></label>
-                <div class="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center hover:border-gray-300 transition-colors cursor-pointer"
-                     @click="$refs.fileInput.click()">
-                    <svg class="w-8 h-8 text-gray-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <p class="text-sm text-gray-500" x-text="name || 'Click to upload screenshot'"></p>
-                    <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 5 MB</p>
-                    <input x-ref="fileInput" type="file" name="payment_proof" accept="image/*" required class="hidden"
-                           @change="name = $event.target.files[0]?.name">
-                </div>
-            </div>
-
-            <div class="mb-5">
-                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Transaction Reference <span class="text-gray-400 font-normal">(optional)</span></label>
-                <input type="text" name="payment_ref" value="{{ old('payment_ref') }}"
-                    class="input-base" placeholder="e.g. FLW-LIVE-xxxxxxxx">
-                <p class="text-xs text-gray-400 mt-1">Found in your Flutterwave confirmation email.</p>
-            </div>
-
-            <button type="submit" class="btn-primary w-full py-3.5 text-sm">
-                Submit Proof for Verification
-            </button>
-            <p class="text-xs text-gray-400 text-center mt-3">Admin verifies and activates your store — usually within a few hours.</p>
-        </form>
+        <p class="text-xs text-gray-400 text-center mt-3">Powered by Flutterwave · Card, bank transfer &amp; mobile money</p>
     </div>
 
 </div>
+
+@push('scripts')
+<script src="https://checkout.flutterwave.com/v3.js"></script>
+<script>
+function launchFlutterwave() {
+    const btn = document.getElementById('pay-btn');
+    const errBox = document.getElementById('pay-error');
+    errBox.classList.add('hidden');
+
+    FlutterwaveCheckout({
+        public_key: "{{ config('justinex.flw_public_key') }}",
+        tx_ref: "{{ \App\Services\FlutterwaveService::subTxRef($store->id, 'store', '1month') }}",
+        amount: {{ $plan['amount'] }},
+        currency: "USD",
+        payment_options: "card, banktransfer, mobilemoney",
+        customer: {
+            email: "{{ auth()->user()->email }}",
+            name:  "{{ addslashes(auth()->user()->name) }}",
+        },
+        customizations: {
+            title: "Store Activation",
+            description: "OTT Store Subscription — 1 Month",
+            logo: "{{ url('/logo.jpeg') }}",
+        },
+        callback: function(data) {
+            if (data.status === "successful" || data.status === "completed") {
+                btn.classList.add('hidden');
+                document.getElementById('pay-loading').classList.remove('hidden');
+
+                fetch("{{ route('flutterwave.verify-subscription') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                    },
+                    body: JSON.stringify({
+                        transaction_id: data.transaction_id,
+                        tx_ref:         data.tx_ref,
+                        store_id:       {{ $store->id }},
+                        type:           "store",
+                        plan:           "1month"
+                    })
+                })
+                .then(r => r.json())
+                .then(result => {
+                    if (result.success) {
+                        window.location.href = "{{ route('seller.dashboard') }}?activated=1";
+                    } else {
+                        document.getElementById('pay-loading').classList.add('hidden');
+                        btn.classList.remove('hidden');
+                        errBox.textContent = result.message || "Verification failed. Contact support.";
+                        errBox.classList.remove('hidden');
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('pay-loading').classList.add('hidden');
+                    btn.classList.remove('hidden');
+                    errBox.textContent = "Network error. Contact support with ref: " + data.tx_ref;
+                    errBox.classList.remove('hidden');
+                });
+            }
+        },
+        onclose: function() {},
+    });
+}
+</script>
+@endpush
 @endsection

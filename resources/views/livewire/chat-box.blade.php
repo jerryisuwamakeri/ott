@@ -1,4 +1,4 @@
-<div class="flex flex-col h-full" wire:poll.3s="$refresh">
+<div class="flex flex-col h-full" wire:poll.2s="$refresh">
 
     {{-- Messages --}}
     <div class="flex-1 overflow-y-auto p-4 space-y-3" id="chat-messages">
@@ -60,9 +60,56 @@
 </div>
 
 <script>
-    // Auto-scroll to bottom on load and after new messages
+    // ── Audio beep on new incoming message ──────────────────────────────────
+    (function () {
+        let lastCount = null;
+
+        function beep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.25);
+            } catch (_) {}
+        }
+
+        function checkNewMessages() {
+            const msgs = document.querySelectorAll('#chat-messages > div');
+            const count = msgs.length;
+            if (lastCount !== null && count > lastCount) {
+                // Only beep for incoming (not own) messages
+                const last = msgs[msgs.length - 1];
+                if (last && !last.classList.contains('flex-row-reverse')) {
+                    beep();
+                    // Browser notification if tab is hidden
+                    if (document.hidden && Notification.permission === 'granted') {
+                        new Notification('New message', { body: 'You have a new message.', icon: '/favicon.ico' });
+                    }
+                }
+            }
+            lastCount = count;
+        }
+
+        // Request notification permission once (silent — no alert)
+        if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        document.addEventListener('livewire:update', () => {
+            scrollToBottom();
+            checkNewMessages();
+        });
+    })();
+
+    // ── Auto-scroll to bottom on load and after new messages ────────────────
     document.addEventListener('livewire:navigated', scrollToBottom);
-    document.addEventListener('livewire:update', scrollToBottom);
 
     function scrollToBottom() {
         const el = document.getElementById('chat-messages');

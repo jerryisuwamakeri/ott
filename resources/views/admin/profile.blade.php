@@ -360,7 +360,7 @@
                                     ? 'bg-orange-50 text-orange-700'
                                     : ($rev->source === 'store_subscription'
                                         ? 'bg-blue-50 text-blue-700'
-                                        : 'bg-purple-50 text-purple-700') }}">
+                                        : 'bg-orange-50 text-orange-700') }}">
                                 {{ match($rev->source) {
                                     'order_fee'                  => 'Order fee',
                                     'store_subscription'         => 'Store sub',

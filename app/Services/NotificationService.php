@@ -15,22 +15,11 @@ use Illuminate\Support\Facades\Mail;
 
 class NotificationService
 {
-    // ─────────────────────────────────────────────────────────────────────
-    // DB Notification helpers
-    // ─────────────────────────────────────────────────────────────────────
-
-    /**
-     * Create a DB notification for a specific user.
-     */
     public function notify(User|int $user, string $type, string $title, string $body, ?string $link = null): AppNotification
     {
         $userId = $user instanceof User ? $user->id : $user;
         return AppNotification::create(compact('userId', 'type', 'title', 'body', 'link') + ['user_id' => $userId]);
     }
-
-    /**
-     * Create a DB notification for all admin users.
-     */
     public function notifyAdmins(string $type, string $title, string $body, ?string $link = null): void
     {
         User::where('role', 'admin')->each(function (User $admin) use ($type, $title, $body, $link) {
@@ -43,14 +32,31 @@ class NotificationService
             ]);
         });
     }
-
-    // ─────────────────────────────────────────────────────────────────────
-    // Email + DB notification methods
-    // ─────────────────────────────────────────────────────────────────────
-
-    /**
-     * Notify all admins when a new order chat is opened.
-     */
+    public function sendWelcomeEmail(User $user, ?string $storeName = null, ?string $subscribeUrl = null): void
+    {
+        if ($storeName && $subscribeUrl) {
+            // Seller welcome
+            $this->sendMail($user->email, function ($m) use ($user, $storeName, $subscribeUrl) {
+                $m->subject('[OTT] Welcome! Your store is ready — activate now')
+                  ->view('emails.welcome_seller', [
+                      'name'         => $user->name,
+                      'email'        => $user->email,
+                      'storeName'    => $storeName,
+                      'subscribeUrl' => $subscribeUrl,
+                  ]);
+            });
+        } else {
+            // Buyer welcome
+            $this->sendMail($user->email, function ($m) use ($user) {
+                $m->subject('[OTT] Welcome to OTT — start browsing')
+                  ->view('emails.welcome_buyer', [
+                      'name'      => $user->name,
+                      'email'     => $user->email,
+                      'browseUrl' => route('stores.index'),
+                  ]);
+            });
+        }
+    }
     public function notifyAdminNewOrder(Conversation $conversation, Product $product): void
     {
         $store = $conversation->store;
@@ -75,10 +81,6 @@ class NotificationService
             });
         }
     }
-
-    /**
-     * Notify the appropriate recipient when a new message is sent.
-     */
     public function notifyNewMessage(Message $message, Conversation $conversation): void
     {
         $recipients = $this->resolveMessageRecipients($message, $conversation);
@@ -100,10 +102,6 @@ class NotificationService
             });
         }
     }
-
-    /**
-     * Notify seller when admin links them to a buyer order.
-     */
     public function notifySellerLinked(Conversation $conversation, User $seller): void
     {
         $this->notify(
@@ -122,10 +120,6 @@ class NotificationService
               ]);
         });
     }
-
-    /**
-     * Notify buyer that their Bitcoin payment has been confirmed.
-     */
     public function notifyPaymentConfirmed(User $buyer, string $orderNumber, float $amount = 0, string $productName = '', ?int $conversationId = null): void
     {
         $this->sendMail($buyer->email, function ($m) use ($buyer, $orderNumber, $amount, $productName, $conversationId) {
@@ -138,10 +132,6 @@ class NotificationService
               ]);
         });
     }
-
-    /**
-     * Notify seller when their subscription is confirmed.
-     */
     public function notifySubscriptionConfirmed(User $seller, StoreSubscription $subscription): void
     {
         $store = $seller->store;
@@ -158,10 +148,6 @@ class NotificationService
               ]);
         });
     }
-
-    /**
-     * Notify a user that their account has been suspended.
-     */
     public function notifyUserSuspended(User $user, string $reason): void
     {
         $this->sendMail($user->email, function ($m) use ($user, $reason) {
@@ -172,10 +158,6 @@ class NotificationService
               ]);
         });
     }
-
-    /**
-     * Notify a user that their account has been reactivated.
-     */
     public function notifyUserActivated(User $user): void
     {
         $this->sendMail($user->email, function ($m) use ($user) {
@@ -186,10 +168,6 @@ class NotificationService
               ]);
         });
     }
-
-    /**
-     * Notify all admins when a seller submits a currency change request.
-     */
     public function notifyCurrencyRequestSubmitted(Store $store, StoreCurrencyRequest $currencyRequest): void
     {
         $admins = User::where('role', 'admin')->get();
@@ -207,10 +185,6 @@ class NotificationService
             });
         }
     }
-
-    /**
-     * Notify seller when admin approves or rejects their currency request.
-     */
     public function notifyCurrencyRequestReviewed(User $seller, StoreCurrencyRequest $currencyRequest, string $decision): void
     {
         $this->sendMail($seller->email, function ($m) use ($seller, $currencyRequest, $decision) {
@@ -225,10 +199,6 @@ class NotificationService
               ]);
         });
     }
-
-    /**
-     * Core email dispatch — catches and logs any failure.
-     */
     protected function sendMail(string $toEmail, callable $builder): void
     {
         try {

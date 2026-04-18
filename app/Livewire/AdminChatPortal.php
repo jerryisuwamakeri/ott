@@ -10,6 +10,11 @@ use Livewire\Component;
 
 class AdminChatPortal extends Component
 {
+    // Tabs (mobile) / active center panel (desktop)
+    public string $tab = 'buyers';
+    public string $activePanel = 'buyer'; // 'buyer' | 'seller'
+
+    // Buyer side
     public ?int $activeBuyerConvId = null;
     public string $buyerSearch = '';
     public string $newBuyerMessage = '';
@@ -17,9 +22,40 @@ class AdminChatPortal extends Component
     public string $paymentAmount = '';
     public string $usdAmount = '';
 
+    // Seller side
+    public ?int $activeSellerConvId = null;
+    public string $sellerSearch = '';
+
+    public function mount(): void
+    {
+        // Pre-select conversation when arriving from the "Message" button on users page
+        if ($tab = request('tab')) {
+            $this->tab = in_array($tab, ['buyers', 'sellers']) ? $tab : 'buyers';
+        }
+
+        if ($convId = request()->integer('conv')) {
+            $conv = Conversation::find($convId);
+            if ($conv) {
+                if ($conv->type === 'seller_admin') {
+                    $this->tab = 'sellers';
+                    $this->selectSellerConversation($convId);
+                } else {
+                    $this->tab = 'buyers';
+                    $this->selectConversation($convId);
+                }
+            }
+        }
+    }
+
+    public function switchTab(string $tab): void
+    {
+        $this->tab = $tab;
+    }
+
     public function selectConversation(int $convId): void
     {
         $this->activeBuyerConvId = $convId;
+        $this->activePanel       = 'buyer';
         $this->newBuyerMessage   = '';
         $this->paymentAmount     = '';
         $this->usdAmount         = '';
@@ -29,6 +65,20 @@ class AdminChatPortal extends Component
             $this->statusUpdate  = $conv->status;
             $this->paymentAmount = $conv->payment_amount ? (string) $conv->payment_amount : '';
 
+            $conv->messages()
+                ->where('sender_id', '!=', auth()->id())
+                ->where('is_read', false)
+                ->update(['is_read' => true, 'read_at' => now()]);
+        }
+    }
+
+    public function selectSellerConversation(int $convId): void
+    {
+        $this->activeSellerConvId = $convId;
+        $this->activePanel        = 'seller';
+
+        $conv = Conversation::find($convId);
+        if ($conv) {
             $conv->messages()
                 ->where('sender_id', '!=', auth()->id())
                 ->where('is_read', false)
@@ -58,10 +108,28 @@ class AdminChatPortal extends Component
         }
     }
 
-    /**
-     * Admin enters a BTC amount and sends their BTC wallet address to the buyer in chat.
-     * The buyer sends BTC manually, then notifies admin. Admin confirms receipt manually.
-     */
+    public function sendSellerMessage(string $text): void
+    {
+        $text = trim($text);
+        if ($text === '') return;
+
+        $conv = Conversation::find($this->activeSellerConvId);
+        if (!$conv) return;
+
+        $msg = Message::create([
+            'conversation_id' => $conv->id,
+            'sender_id'       => auth()->id(),
+            'body'            => $text,
+        ]);
+        $conv->update(['last_message_at' => now()]);
+
+        try {
+            app(NotificationService::class)->notifyNewMessage($msg, $conv);
+        } catch (\Throwable $e) {
+            \Log::warning('Admin seller notify failed: ' . $e->getMessage());
+        }
+    }
+
     public function sendPaymentRequest(float $usd): void
     {
         if ($usd <= 0 || $usd > 999999) return;
@@ -105,9 +173,6 @@ class AdminChatPortal extends Component
         );
     }
 
-    /**
-     * Admin manually confirms BTC payment has been received from the buyer.
-     */
     public function confirmPaymentReceived(): void
     {
         $conv = Conversation::find($this->activeBuyerConvId);
@@ -155,12 +220,39 @@ class AdminChatPortal extends Component
             ? Conversation::with(['buyer', 'product', 'store', 'messages.sender'])->find($this->activeBuyerConvId)
             : null;
 
+        $sellerConversations = Conversation::with(['buyer', 'latestMessage'])
+            ->where('type', 'seller_admin')
+            ->when($this->sellerSearch, fn($q) =>
+                $q->whereHas('buyer', fn($u) =>
+                    $u->where('name', 'like', '%' . $this->sellerSearch . '%')
+                      ->orWhere('email', 'like', '%' . $this->sellerSearch . '%')
+                      ->orWhere('username', 'like', '%' . $this->sellerSearch . '%')
+                )
+            )
+            ->orderByDesc('last_message_at')
+            ->get();
+
+        $activeSellerConv = $this->activeSellerConvId
+            ? Conversation::with(['buyer', 'messages.sender'])->find($this->activeSellerConvId)
+            : null;
+
         $btcService  = app(BtcRateService::class);
         $btcRate     = $btcService->getEffectiveRate();
         $isOverride  = $btcService->getOverrideRate() !== null;
 
+        // Unread counts for tab badges
+        $buyerUnread  = Conversation::where('type', 'buyer_admin')
+            ->whereHas('messages', fn($q) => $q->where('sender_id', '!=', auth()->id())->where('is_read', false))
+            ->count();
+        $sellerUnread = Conversation::where('type', 'seller_admin')
+            ->whereHas('messages', fn($q) => $q->where('sender_id', '!=', auth()->id())->where('is_read', false))
+            ->count();
+
         return view('livewire.admin-chat-portal', compact(
-            'buyerConversations', 'activeBuyerConv', 'btcRate', 'isOverride'
+            'buyerConversations', 'activeBuyerConv',
+            'sellerConversations', 'activeSellerConv',
+            'btcRate', 'isOverride',
+            'buyerUnread', 'sellerUnread'
         ));
     }
 }

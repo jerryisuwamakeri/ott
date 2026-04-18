@@ -55,7 +55,7 @@
                             'checkout_ready'      => 'bg-blue-100 text-blue-600',
                             'payment_confirmed'   => 'bg-green-100 text-green-600',
                             'order_paid'          => 'bg-green-100 text-green-600',
-                            'seller_deliver'      => 'bg-purple-100 text-purple-600',
+                            'seller_deliver'      => 'bg-orange-100 text-orange-600',
                             'seller_linked'       => 'bg-amber-100 text-amber-600',
                             'subscription_active' => 'bg-green-100 text-green-600',
                             'verification_active' => 'bg-blue-100 text-blue-600',

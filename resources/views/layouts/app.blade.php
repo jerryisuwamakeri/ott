@@ -17,14 +17,14 @@
 
 {{-- ─── Navigation ─────────────────────────────────────────────────────────── --}}
 <nav class="bg-white/95 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-40" x-data="{ mobileOpen: false }">
-    <div class="max-w-6xl mx-auto px-6 flex items-center justify-between h-[60px]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-[60px]">
 
         {{-- Logo --}}
         <a href="{{ url('/') }}" class="flex-shrink-0">
             <img src="/logo.jpeg" alt="OTT" class="h-8 w-auto">
         </a>
 
-        {{-- Centre Links --}}
+        {{-- Centre Links (desktop) --}}
         <div class="hidden md:flex items-center gap-7 text-sm font-medium">
             <a href="{{ url('/') }}"
                class="text-gray-500 hover:text-gray-900 transition-colors {{ request()->is('/') ? 'text-gray-900' : '' }}">
@@ -51,7 +51,7 @@
         </div>
 
         {{-- Right Side --}}
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
             @auth
                 <livewire:notification-bell />
                 <div x-data="{ open: false }" class="relative">
@@ -104,6 +104,21 @@
                             <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
                             My orders
                         </a>
+
+                        {{-- Contact Admin --}}
+                        @if(auth()->user()->isSeller())
+                            <a href="{{ route('seller.chat-admin') }}"
+                               class="flex items-center gap-2.5 px-4 py-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600 transition-colors">
+                                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                                Contact Admin
+                            </a>
+                        @elseif(!auth()->user()->isAdmin())
+                            <a href="{{ route('chat.contact-admin') }}"
+                               class="flex items-center gap-2.5 px-4 py-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600 transition-colors">
+                                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                                Contact Admin
+                            </a>
+                        @endif
                         <a href="{{ route('profile.edit') }}"
                            class="flex items-center gap-2.5 px-4 py-2 text-gray-700 hover:bg-orange-50 hover:text-orange-600 transition-colors">
                             <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
@@ -123,12 +138,72 @@
                 </div>
             @else
                 <a href="{{ route('login') }}"
-                   class="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors px-3 py-2">
+                   class="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors px-2 sm:px-3 py-2">
                     Sign in
                 </a>
-                <a href="{{ route('register') }}" class="btn-primary px-4 py-2 text-sm">
+                <a href="{{ route('register') }}" class="btn-primary px-3 sm:px-4 py-2 text-sm">
                     Get started
                 </a>
+            @endauth
+
+            {{-- Mobile hamburger --}}
+            <button @click="mobileOpen = !mobileOpen"
+                    class="md:hidden ml-1 w-9 h-9 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-600">
+                <svg x-show="!mobileOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <svg x-show="mobileOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    {{-- Mobile Menu --}}
+    <div x-show="mobileOpen"
+         x-transition:enter="transition ease-out duration-150"
+         x-transition:enter-start="opacity-0 -translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-100"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 -translate-y-2"
+         @click.away="mobileOpen = false"
+         class="md:hidden bg-white border-t border-gray-100 shadow-lg">
+        <div class="px-4 py-3 space-y-1">
+            <a href="{{ url('/') }}" @click="mobileOpen = false"
+               class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->is('/') ? 'bg-orange-50 text-orange-600' : 'text-gray-700 hover:bg-gray-50' }} transition-colors">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                Marketplace
+            </a>
+            <a href="{{ route('stores.index') }}" @click="mobileOpen = false"
+               class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->routeIs('stores.*') ? 'bg-orange-50 text-orange-600' : 'text-gray-700 hover:bg-gray-50' }} transition-colors">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
+                Stores
+            </a>
+            <a href="{{ route('page.pricing') }}" @click="mobileOpen = false"
+               class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->routeIs('page.pricing') ? 'bg-orange-50 text-orange-600' : 'text-gray-700 hover:bg-gray-50' }} transition-colors">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Pricing
+            </a>
+            <a href="{{ route('page.about') }}" @click="mobileOpen = false"
+               class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->routeIs('page.about') ? 'bg-orange-50 text-orange-600' : 'text-gray-700 hover:bg-gray-50' }} transition-colors">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                About
+            </a>
+            @auth
+                <a href="{{ route('chat.my-chats') }}" @click="mobileOpen = false"
+                   class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium {{ request()->routeIs('chat.my-chats') ? 'bg-orange-50 text-orange-600' : 'text-gray-700 hover:bg-gray-50' }} transition-colors">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    My Orders
+                </a>
+                @if(!auth()->user()->isAdmin())
+                    @php $contactRoute = auth()->user()->isSeller() ? route('seller.chat-admin') : route('chat.contact-admin'); @endphp
+                    <a href="{{ $contactRoute }}" @click="mobileOpen = false"
+                       class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        Contact Admin
+                    </a>
+                @endif
             @endauth
         </div>
     </div>
@@ -157,7 +232,7 @@
     <div class="max-w-6xl mx-auto px-6 pt-14 pb-8">
 
         {{-- Top row --}}
-        <div class="flex flex-col md:flex-row md:items-start justify-between gap-10 pb-12 border-b border-white/10">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-8 md:gap-10 pb-12 border-b border-white/10">
 
             {{-- Brand block --}}
             <div class="max-w-xs">
@@ -174,7 +249,7 @@
             </div>
 
             {{-- Links --}}
-            <div class="grid grid-cols-3 gap-10 text-sm">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
                 <div>
                     <p class="text-white font-semibold mb-4">Shop</p>
                     <ul class="space-y-3">
@@ -205,7 +280,7 @@
         {{-- Bottom row --}}
         <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-700">
             <p>© {{ date('Y') }} Order Through Trenz. All rights reserved.</p>
-            <p>{{ config('justinex.platform_fee_percent', 10) }}% platform fee per completed order</p>
+            <p>{{ config('justinex.platform_fee_percent', 3) }}% platform fee per completed order</p>
         </div>
     </div>
 </footer>

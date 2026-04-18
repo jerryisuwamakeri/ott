@@ -99,32 +99,9 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Phone</label>
-                        <input type="text" name="phone" value="{{ old('phone') }}" class="input-base">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">WhatsApp</label>
-                        <input type="text" name="whatsapp" value="{{ old('whatsapp') }}" class="input-base">
-                    </div>
-                </div>
 
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Store Logo</label>
-                        <input type="file" name="logo" accept="image/*"
-                            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-500 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Store Banner</label>
-                        <input type="file" name="banner" accept="image/*"
-                            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-500 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-primary w-full py-3.5 text-sm">
-                    Create Store &amp; Continue to Payment →
+                <button type="submit" class="btn-primary w-full py-3.5 text-sm font-bold">
+                    Create &amp; Continue Payment →
                 </button>
             </form>
         </div>

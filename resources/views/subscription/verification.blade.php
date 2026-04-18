@@ -32,153 +32,131 @@
 
     {{-- Plan selector --}}
     <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">Choose a plan</p>
-    <div class="grid grid-cols-3 gap-3 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
 
-        {{-- 1 Month --}}
-        <label :class="selectedPlan === '1month' ? 'border-gray-900 ring-2 ring-gray-900' : 'border-gray-200 hover:border-gray-400'"
-               class="relative bg-white border rounded-2xl p-4 cursor-pointer transition-all block">
-            <input type="radio" name="plan_select" value="1month" x-model="selectedPlan" class="sr-only">
-            <p class="text-xs font-semibold text-gray-500 mb-2">1 Month</p>
-            <p class="text-xl font-bold text-gray-900">$7.50</p>
-            <p class="text-xs text-gray-400 mt-0.5">billed monthly</p>
-            <div :class="selectedPlan === '1month' ? 'opacity-100' : 'opacity-0'"
-                 class="absolute top-3 right-3 w-3 h-3 bg-gray-900 rounded-full transition-opacity"></div>
-        </label>
-
-        {{-- 6 Months --}}
-        <label :class="selectedPlan === '6months' ? 'border-gray-900 ring-2 ring-gray-900' : 'border-gray-200 hover:border-gray-400'"
-               class="relative bg-white border rounded-2xl p-4 cursor-pointer transition-all block">
-            <input type="radio" name="plan_select" value="6months" x-model="selectedPlan" class="sr-only">
-            <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-orange-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-sm">23% OFF</span>
-            <p class="text-xs font-semibold text-gray-500 mb-2">6 Months</p>
-            <p class="text-xl font-bold text-gray-900">$34.65</p>
-            <p class="text-xs text-gray-400 line-through mt-0.5">$45.00</p>
-            <div :class="selectedPlan === '6months' ? 'opacity-100' : 'opacity-0'"
-                 class="absolute top-3 right-3 w-3 h-3 bg-gray-900 rounded-full transition-opacity"></div>
-        </label>
-
-        {{-- 1 Year --}}
-        <label :class="selectedPlan === '1year' ? 'border-gray-900 ring-2 ring-gray-900' : 'border-gray-200 hover:border-gray-400'"
-               class="relative bg-white border rounded-2xl p-4 cursor-pointer transition-all block">
-            <input type="radio" name="plan_select" value="1year" x-model="selectedPlan" class="sr-only">
-            <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-sm">30% OFF</span>
-            <p class="text-xs font-semibold text-gray-500 mb-2">1 Year</p>
-            <p class="text-xl font-bold text-gray-900">$63.00</p>
-            <p class="text-xs text-gray-400 line-through mt-0.5">$90.00</p>
-            <div :class="selectedPlan === '1year' ? 'opacity-100' : 'opacity-0'"
-                 class="absolute top-3 right-3 w-3 h-3 bg-gray-900 rounded-full transition-opacity"></div>
-        </label>
+        @foreach($plans as $key => $plan)
+            <label :class="selectedPlan === '{{ $key }}' ? 'border-gray-900 ring-2 ring-gray-900' : 'border-gray-200 hover:border-gray-400'"
+                   class="relative bg-white border rounded-2xl p-4 cursor-pointer transition-all block">
+                <input type="radio" name="plan_select" value="{{ $key }}" x-model="selectedPlan" class="sr-only">
+                @if($plan['discount'])
+                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 {{ $key === '1year' ? 'bg-gray-900' : 'bg-orange-500' }} text-white text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-sm">{{ $plan['discount'] }}% OFF</span>
+                @endif
+                <p class="text-xs font-semibold text-gray-500 mb-2">{{ $plan['label'] }}</p>
+                <p class="text-xl font-bold text-gray-900">${{ number_format($plan['amount'], 2) }}</p>
+                @if($plan['saving'])
+                    <p class="text-xs text-gray-400 line-through mt-0.5">${{ number_format($plan['amount'] + $plan['saving'], 2) }}</p>
+                @else
+                    <p class="text-xs text-gray-400 mt-0.5">billed monthly</p>
+                @endif
+                <div :class="selectedPlan === '{{ $key }}' ? 'opacity-100' : 'opacity-0'"
+                     class="absolute top-3 right-3 w-3 h-3 bg-gray-900 rounded-full transition-opacity"></div>
+            </label>
+        @endforeach
 
     </div>
 
-    {{-- Step 1: Pay --}}
-    <div class="bg-white border border-gray-200 rounded-2xl p-6 mb-4">
-        <div class="flex items-center gap-3 mb-5">
-            <span class="w-6 h-6 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">1</span>
-            <p class="font-semibold text-gray-900 text-sm">Complete payment on Flutterwave</p>
-        </div>
-
-        {{-- 1 Month pay block --}}
-        <div x-show="selectedPlan === '1month'" x-cloak>
-            <p class="text-sm text-gray-500 mb-4 pl-9">You're paying <strong>$7.50</strong> for the 1 Month plan.</p>
-            <a href="https://flutterwave.com/pay/njislbgjnnh9" target="_blank" rel="noopener"
-               class="flex items-center justify-center gap-2 w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl transition-colors text-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                Pay $7.50 — 1 Month
-            </a>
-        </div>
-
-        {{-- 6 Months pay block --}}
-        <div x-show="selectedPlan === '6months'" x-cloak>
-            <p class="text-sm text-gray-500 mb-3 pl-9">You're paying <strong>$34.65</strong> for 6 months of access.</p>
-            <div class="pl-9 mb-4">
-                <div class="inline-flex items-center gap-3 bg-orange-50 border border-orange-100 rounded-xl px-4 py-2.5">
-                    <span class="bg-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-md">23% OFF</span>
-                    <div class="text-sm">
-                        <span class="text-orange-800 font-semibold">You save $10.35</span>
-                        <span class="text-orange-500 ml-1 text-xs">vs monthly billing</span>
-                    </div>
-                </div>
-            </div>
-            <a href="https://flutterwave.com/pay/qpqtqumc2epa" target="_blank" rel="noopener"
-               class="flex items-center justify-center gap-2 w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl transition-colors text-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                Pay $34.65 — 6 Months (23% off)
-            </a>
-        </div>
-
-        {{-- 1 Year pay block --}}
-        <div x-show="selectedPlan === '1year'" x-cloak>
-            <p class="text-sm text-gray-500 mb-3 pl-9">You're paying <strong>$63.00</strong> for a full year of access.</p>
-            <div class="pl-9 mb-4">
-                <div class="inline-flex items-center gap-3 bg-gray-950 rounded-xl px-4 py-2.5">
-                    <span class="bg-white text-gray-900 text-xs font-bold px-2 py-0.5 rounded-md">30% OFF</span>
-                    <div class="text-sm">
-                        <span class="text-white font-semibold">You save $27.00</span>
-                        <span class="text-gray-400 ml-1 text-xs">vs monthly billing</span>
-                    </div>
-                </div>
-            </div>
-            <a href="https://flutterwave.com/pay/ftgwfvmcaul3" target="_blank" rel="noopener"
-               class="flex items-center justify-center gap-2 w-full bg-gray-950 hover:bg-gray-800 text-white font-bold py-3.5 rounded-xl transition-colors text-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                Pay $63.00 — 1 Year (30% off)
-            </a>
-        </div>
-
-        <p class="text-xs text-gray-400 text-center mt-2.5">Opens in a new tab · Card, bank transfer &amp; mobile money accepted</p>
-    </div>
-
-    {{-- Step 2: Upload proof --}}
+    {{-- Payment card --}}
     <div class="bg-white border border-gray-200 rounded-2xl p-6">
-        <div class="flex items-center gap-3 mb-4">
-            <span class="w-6 h-6 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">2</span>
-            <p class="font-semibold text-gray-900 text-sm">Upload your payment screenshot</p>
+        <p class="font-semibold text-gray-900 text-sm mb-1">Complete payment</p>
+        <p class="text-sm text-gray-500 mb-2">Pay securely via card, bank transfer, or mobile money. Badge activates instantly after payment.</p>
+
+        {{-- Plan summary --}}
+        <div class="bg-gray-50 rounded-xl px-4 py-3 mb-5 text-sm text-gray-600">
+            You're paying:
+            <strong x-text="
+                selectedPlan === '1month'  ? '1 Month — $7.50' :
+                selectedPlan === '6months' ? '6 Months — $34.65 (23% off)' :
+                                            '1 Year — $63.00 (30% off)'
+            "></strong>
         </div>
-        <p class="text-sm text-gray-500 mb-5 pl-9">Screenshot the Flutterwave confirmation and upload it. Admin verifies and activates your badge.</p>
 
-        <form method="POST" action="{{ route('subscription.submit', $store) }}" enctype="multipart/form-data">
-            @csrf
-            <input type="hidden" name="type" value="verification">
-            <input type="hidden" name="plan" x-bind:value="selectedPlan">
+        <div id="pay-error" class="hidden bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl px-4 py-3 mb-4"></div>
 
-            @if($errors->any())
-                <div class="bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl px-4 py-3 mb-4">
-                    {{ $errors->first() }}
-                </div>
-            @endif
+        <button id="pay-btn"
+                @click="launchFlutterwave(selectedPlan)"
+                class="btn-primary w-full py-3.5 text-sm font-bold flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            Pay &amp; Activate Badge
+        </button>
 
-            <div class="mb-4" x-data="{ name: '' }">
-                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Payment Screenshot <span class="text-red-400">*</span></label>
-                <div class="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center hover:border-gray-400 transition-colors cursor-pointer"
-                     @click="$refs.fileInput.click()">
-                    <svg class="w-8 h-8 text-gray-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <p class="text-sm text-gray-500" x-text="name || 'Click to upload screenshot'"></p>
-                    <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 5 MB</p>
-                    <input x-ref="fileInput" type="file" name="payment_proof" accept="image/*" required class="hidden"
-                           @change="name = $event.target.files[0]?.name">
-                </div>
-            </div>
+        <div id="pay-loading" class="hidden text-center py-4">
+            <svg class="animate-spin w-6 h-6 text-orange-500 mx-auto mb-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+            <p class="text-sm text-gray-500">Verifying payment…</p>
+        </div>
 
-            <div class="mb-5">
-                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Transaction Reference <span class="text-gray-400 font-normal text-xs">(optional)</span></label>
-                <input type="text" name="payment_ref" value="{{ old('payment_ref') }}"
-                    class="input-base" placeholder="e.g. FLW-LIVE-xxxxxxxx">
-                <p class="text-xs text-gray-400 mt-1">Found in your Flutterwave confirmation email.</p>
-            </div>
-
-            {{-- Summary --}}
-            <div class="bg-gray-50 rounded-xl px-4 py-3 mb-4 text-sm text-gray-600">
-                Submitting for:
-                <strong x-text="selectedPlan === '1month' ? '1 Month — $7.50' : (selectedPlan === '6months' ? '6 Months — $34.65 (23% off)' : '1 Year — $63.00 (30% off)')"></strong>
-            </div>
-
-            <button type="submit" class="btn-primary w-full py-3.5 text-sm">
-                Submit Proof &amp; Request Verification
-            </button>
-            <p class="text-xs text-gray-400 text-center mt-3">Admin verifies and activates your badge — typically within a few hours.</p>
-        </form>
+        <p class="text-xs text-gray-400 text-center mt-3">Powered by Flutterwave · Card, bank transfer &amp; mobile money</p>
     </div>
 
 </div>
+
+@push('scripts')
+<script src="https://checkout.flutterwave.com/v3.js"></script>
+<script>
+const planAmounts = {!! json_encode(array_map(fn($p) => $p['amount'], $plans)) !!};
+
+function launchFlutterwave(plan) {
+    const btn     = document.getElementById('pay-btn');
+    const errBox  = document.getElementById('pay-error');
+    const amount  = planAmounts[plan];
+    const txRef   = "SUB-{{ $store->id }}-verification-" + plan + "-" + Date.now();
+    errBox.classList.add('hidden');
+
+    FlutterwaveCheckout({
+        public_key: "{{ config('justinex.flw_public_key') }}",
+        tx_ref:     txRef,
+        amount:     amount,
+        currency:   "USD",
+        payment_options: "card, banktransfer, mobilemoney",
+        customer: {
+            email: "{{ auth()->user()->email }}",
+            name:  "{{ addslashes(auth()->user()->name) }}",
+        },
+        customizations: {
+            title:       "Business Verification Badge",
+            description: "OTT Verification — " + plan,
+            logo:        "{{ url('/logo.jpeg') }}",
+        },
+        callback: function(data) {
+            if (data.status === "successful" || data.status === "completed") {
+                btn.classList.add('hidden');
+                document.getElementById('pay-loading').classList.remove('hidden');
+
+                fetch("{{ route('flutterwave.verify-subscription') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                    },
+                    body: JSON.stringify({
+                        transaction_id: data.transaction_id,
+                        tx_ref:         data.tx_ref,
+                        store_id:       {{ $store->id }},
+                        type:           "verification",
+                        plan:           plan
+                    })
+                })
+                .then(r => r.json())
+                .then(result => {
+                    if (result.success) {
+                        window.location.href = "{{ route('seller.dashboard') }}?verified=1";
+                    } else {
+                        document.getElementById('pay-loading').classList.add('hidden');
+                        btn.classList.remove('hidden');
+                        errBox.textContent = result.message || "Verification failed. Contact support.";
+                        errBox.classList.remove('hidden');
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('pay-loading').classList.add('hidden');
+                    btn.classList.remove('hidden');
+                    errBox.textContent = "Network error. Contact support with ref: " + data.tx_ref;
+                    errBox.classList.remove('hidden');
+                });
+            }
+        },
+        onclose: function() {},
+    });
+}
+</script>
+@endpush
 @endsection

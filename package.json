@@ -19,8 +19,6 @@
         "vite": "^8.0.0"
     },
     "dependencies": {
-        "@fontsource/inter": "^5.2.8",
-        "laravel-echo": "^2.3.4",
-        "pusher-js": "^8.5.0"
+        "@fontsource/inter": "^5.2.8"
     }
 }

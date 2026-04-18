@@ -26,7 +26,7 @@
                 <span class="inline-flex mt-2 items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold
                     {{ $user->isAdmin() ? 'bg-red-50 text-red-600' : ($user->isSeller() ? 'bg-orange-50 text-orange-600' : 'bg-gray-100 text-gray-600') }}">
                     @if($user->isAdmin())
-                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                        <svg class="w-3 h-3" fill="none" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.5 11.5L9.5 14.5L15.5 8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         Administrator
                     @elseif($user->isSeller())
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg>
@@ -85,7 +85,7 @@
                 </div>
                 <div class="flex items-center justify-between">
                     <span class="text-sm text-gray-600">Verified</span>
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full {{ $user->store->is_verified ? 'bg-orange-100 text-orange-600' : 'bg-gray-100 text-gray-500' }}">
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full {{ $user->store->is_verified ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500' }}">
                         {{ $user->store->is_verified ? '✓ Yes' : 'No' }}
                     </span>
                 </div>
@@ -140,7 +140,7 @@
                                     <input type="file" name="avatar" accept="image/*" class="sr-only"
                                            onchange="document.getElementById('avatar-preview').src = URL.createObjectURL(this.files[0])">
                                 </label>
-                                <p class="text-xs text-gray-400 mt-1.5">JPG, PNG, WebP · Max 2MB</p>
+                                <p class="text-xs text-gray-400 mt-1.5">JPG, PNG, WebP · Max 15MB</p>
                             </div>
                         </div>
 
@@ -162,20 +162,11 @@
                             </div>
                         </div>
 
-                        <div class="grid sm:grid-cols-2 gap-5">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Email address <span class="text-red-400">*</span></label>
-                                <input type="email" name="email" value="{{ old('email', $user->email) }}" required
-                                       class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent @error('email') border-red-300 @enderror">
-                                @error('email')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Phone number</label>
-                                <input type="tel" name="phone" value="{{ old('phone', $user->phone) }}"
-                                       placeholder="+1 234 567 8900"
-                                       class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent @error('phone') border-red-300 @enderror">
-                                @error('phone')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-                            </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1.5">Email address <span class="text-red-400">*</span></label>
+                            <input type="email" name="email" value="{{ old('email', $user->email) }}" required
+                                   class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent @error('email') border-red-300 @enderror">
+                            @error('email')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                         </div>
 
                         {{-- Role label (read-only display) --}}
@@ -277,13 +268,13 @@
                             <div class="flex items-center gap-2">
                                 <p class="font-bold text-gray-900">{{ $user->store->name }}</p>
                                 @if($user->store->is_verified)
-                                    <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                                    <svg class="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.5 11.5L9.5 14.5L15.5 8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 @endif
                             </div>
                             <p class="text-xs text-gray-500 mt-0.5">@{{ $user->store->slug }} · {{ $user->store->category ?? 'General' }}</p>
                         </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-4">
+                    <div class="grid grid-cols-3 gap-2 sm:gap-4">
                         <div class="text-center p-3 bg-gray-50 rounded-xl">
                             <p class="text-2xl font-bold text-gray-900">{{ $user->store->products()->count() }}</p>
                             <p class="text-xs text-gray-500 mt-0.5">Products</p>
@@ -295,7 +286,7 @@
                             <p class="text-xs text-gray-500 mt-0.5">Store status</p>
                         </div>
                         <div class="text-center p-3 bg-gray-50 rounded-xl">
-                            <p class="text-2xl font-bold {{ $user->store->is_verified ? 'text-orange-500' : 'text-gray-400' }}">
+                            <p class="text-2xl font-bold {{ $user->store->is_verified ? 'text-blue-500' : 'text-gray-400' }}">
                                 {{ $user->store->is_verified ? '✓' : '✗' }}
                             </p>
                             <p class="text-xs text-gray-500 mt-0.5">Verified</p>
@@ -321,10 +312,10 @@
                                 <a href="{{ route('subscription.store', $user->store) }}" class="btn-primary text-xs px-3 py-1.5 rounded-lg">Subscribe</a>
                             @endif
                         </div>
-                        <div class="flex items-center justify-between p-3 rounded-xl {{ $user->store->is_verified ? 'bg-orange-50 border border-orange-100' : 'bg-gray-50 border border-gray-100' }}">
+                        <div class="flex items-center justify-between p-3 rounded-xl {{ $user->store->is_verified ? 'bg-blue-50 border border-blue-100' : 'bg-gray-50 border border-gray-100' }}">
                             <div>
-                                <p class="text-sm font-semibold {{ $user->store->is_verified ? 'text-orange-700' : 'text-gray-700' }}">Verified Badge</p>
-                                <p class="text-xs mt-0.5 {{ $user->store->is_verified ? 'text-orange-500' : 'text-gray-400' }}">
+                                <p class="text-sm font-semibold {{ $user->store->is_verified ? 'text-blue-700' : 'text-gray-700' }}">Verified Badge</p>
+                                <p class="text-xs mt-0.5 {{ $user->store->is_verified ? 'text-blue-500' : 'text-gray-400' }}">
                                     {{ $user->store->is_verified ? 'Verified — badge shown on your store' : 'Not verified — $' . config('justinex.verification_monthly_fee', 10) . '/month' }}
                                 </p>
                             </div>

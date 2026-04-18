@@ -4,18 +4,18 @@
 @section('content')
 
 {{-- ─── Hero ───────────────────────────────────────────────────────────────── --}}
-<section class="px-6 pt-16 pb-20">
+<section class="px-4 sm:px-6 pt-10 sm:pt-16 pb-14 sm:pb-20">
     <div class="max-w-6xl mx-auto">
         <div class="flex flex-col lg:flex-row lg:items-end gap-12 lg:gap-20">
 
-            {{-- Left: Headline --}}
+            {{-- Left: Headline (buyer-focused) --}}
             <div class="flex-1">
                 <div class="inline-flex items-center gap-2 bg-orange-50 border border-orange-100 rounded-full px-3.5 py-1.5 mb-8">
                     <span class="w-1.5 h-1.5 bg-orange-400 rounded-full"></span>
                     <span class="text-xs font-semibold text-orange-700">Every order handled personally</span>
                 </div>
 
-                <h1 class="text-[3.5rem] md:text-[4.5rem] lg:text-[5rem] font-black text-gray-950 leading-[0.93] tracking-tight mb-8">
+                <h1 class="text-[2.6rem] sm:text-[3.5rem] md:text-[4.5rem] lg:text-[5rem] font-black text-gray-950 leading-[0.93] tracking-tight mb-8">
                     Buy & sell<br>anything,<br><em class="not-italic text-orange-500">globally.</em>
                 </h1>
 
@@ -24,7 +24,7 @@
                     Chat, confirm, and pay in crypto.
                 </p>
 
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3 mb-8">
                     <a href="{{ route('stores.index') }}" class="btn-primary px-6 py-3">
                         Explore stores
                     </a>
@@ -36,40 +36,90 @@
                         </a>
                     @endguest
                 </div>
+
+                {{-- Trust strip (moved inline, horizontal on desktop) --}}
+                <div class="flex flex-wrap gap-4">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.5 11.5L9.5 14.5L15.5 8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span class="text-xs text-gray-500 font-medium">Verified sellers</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-orange-500 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 17.97L4.58 13.62 11.943 24l7.37-10.38-7.372 4.35h.003zM12.056 0L4.69 12.223l7.365 4.354 7.365-4.35L12.056 0z"/></svg>
+                        <span class="text-xs text-gray-500 font-medium">Bitcoin payments</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        <span class="text-xs text-gray-500 font-medium">Admin escrow</span>
+                    </div>
+                </div>
             </div>
 
-            {{-- Right: Trust strip --}}
-            <div class="lg:max-w-[280px] w-full">
-                <div class="bg-stone-50 rounded-2xl p-6 space-y-5">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 bg-white rounded-xl border border-gray-200 flex items-center justify-center flex-shrink-0 shadow-sm">
-                            <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+            {{-- Right: Seller panel (desktop) --}}
+            <div class="lg:max-w-[340px] w-full">
+                <div class="relative text-white" style="background: #0d0d0d; border-radius: 21px;">
+
+                    <div class="p-10 sm:p-12 relative">
+
+                        {{-- Live badge --}}
+                        <div class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 mb-7 border" style="background: rgba(74,222,128,0.08); border-color: rgba(74,222,128,0.2);">
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-400"></span>
+                            </span>
+                            <span class="text-xs font-semibold" style="color: #4ade80;">Sellers live now</span>
                         </div>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-900">Verified sellers only</p>
-                            <p class="text-xs text-gray-500 mt-0.5">Every store reviewed by admin</p>
+
+                        {{-- Label + heading --}}
+                        <p class="text-[10px] font-bold text-orange-400 uppercase tracking-[0.15em] mb-2">For sellers</p>
+                        <h3 class="text-[1.75rem] font-black leading-[1.1] tracking-tight mb-6" style="letter-spacing: -0.02em;">
+                            Your store.<br>
+                            <span style="color: #f97316;">We handle</span><br>
+                            the buyers.
+                        </h3>
+
+                        {{-- Perks --}}
+                        <ul class="space-y-3 mb-7">
+                            @foreach([
+                                ['🏪', 'Open a store in minutes'],
+                                ['📦', 'Unlimited product listings'],
+                                ['₿',  'Bitcoin payouts, every sale'],
+                                ['💬', 'Admin handles all buyer comms'],
+                            ] as [$icon, $perk])
+                            <li class="flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-sm" style="background: rgba(255,255,255,0.06);">{{ $icon }}</span>
+                                <span class="text-sm font-medium" style="color: #d1d5db;">{{ $perk }}</span>
+                            </li>
+                            @endforeach
+                        </ul>
+
+                        {{-- Divider --}}
+                        <div class="mb-5" style="border-top: 1px solid rgba(255,255,255,0.07);"></div>
+
+                        {{-- CTA --}}
+                        @guest
+                            <a href="{{ route('register') }}"
+                               class="group flex items-center justify-between w-full px-5 py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
+                               style="background: #f97316;">
+                                <span>Start selling</span>
+                                <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                            </a>
+                        @else
+                            <a href="{{ route('stores.create') }}"
+                               class="group flex items-center justify-between w-full px-5 py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
+                               style="background: #f97316;">
+                                <span>Open your store</span>
+                                <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                            </a>
+                        @endguest
+
+                        {{-- Pricing note --}}
+                        <div class="flex items-center justify-center gap-2 mt-4">
+                            <span class="text-xs" style="color: #4b5563;">from</span>
+                            <span class="text-xs font-bold" style="color: #9ca3af;">$2.50/month</span>
+                            <span style="color: #374151; font-size: 10px;">·</span>
+                            <span class="text-xs" style="color: #4b5563;">cancel anytime</span>
                         </div>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 bg-white rounded-xl border border-gray-200 flex items-center justify-center flex-shrink-0 shadow-sm">
-                            <svg class="w-4 h-4 text-orange-500" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 17.97L4.58 13.62 11.943 24l7.37-10.38-7.372 4.35h.003zM12.056 0L4.69 12.223l7.365 4.354 7.365-4.35L12.056 0z"/></svg>
-                        </div>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-900">Crypto payments</p>
-                            <p class="text-xs text-gray-500 mt-0.5">BTC, USDT, ETH & more</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 bg-white rounded-xl border border-gray-200 flex items-center justify-center flex-shrink-0 shadow-sm">
-                            <svg class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                        </div>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-900">Admin-protected escrow</p>
-                            <p class="text-xs text-gray-500 mt-0.5">Funds held until delivery confirmed</p>
-                        </div>
-                    </div>
-                    <div class="pt-1 border-t border-gray-200">
-                        <p class="text-xs text-gray-400">Ships worldwide · No bank account needed</p>
+
                     </div>
                 </div>
             </div>
@@ -101,7 +151,7 @@
     <div class="max-w-6xl mx-auto">
         <div class="flex items-center justify-between mb-6">
             <div class="flex items-center gap-3">
-                <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                <svg class="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.5 11.5L9.5 14.5L15.5 8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <h2 class="font-bold text-gray-900">Verified stores</h2>
             </div>
             <a href="{{ route('stores.index') }}" class="text-sm text-gray-400 hover:text-orange-500 transition-colors font-medium">
@@ -120,7 +170,7 @@
                             {{ $store->name }}
                         </p>
                         @if($store->is_verified)
-                            <svg class="w-3 h-3 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                            <svg class="w-3 h-3 text-blue-500 flex-shrink-0" fill="none" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.5 11.5L9.5 14.5L15.5 8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         @endif
                     </div>
                     <p class="text-xs text-gray-400">{{ $store->category ?? 'General' }}</p>
@@ -147,40 +197,40 @@
                 @endguest
             </div>
         @else
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
                 @foreach($latestProducts as $product)
-                    <div class="group rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-lg transition-all duration-300">
+                    <div class="group rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col">
                         <a href="{{ route('products.show', $product) }}" class="block">
-                            <div class="aspect-square overflow-hidden bg-stone-100">
+                            <div class="aspect-[3/4] overflow-hidden bg-stone-100">
                                 <img src="{{ $product->first_image }}"
                                      class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
                                      alt="{{ $product->name }}">
                             </div>
                         </a>
-                        <div class="p-4">
+                        <div class="p-4 flex flex-col flex-1 gap-2">
                             <a href="{{ route('stores.show', $product->store) }}"
-                               class="inline-flex items-center gap-1 mb-2">
+                               class="inline-flex items-center gap-1">
                                 <span class="text-xs text-gray-400 hover:text-orange-500 transition-colors">
                                     {{ $product->store->name }}
                                 </span>
                                 @if($product->store->is_verified)
-                                    <svg class="w-3 h-3 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                                    <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.5 11.5L9.5 14.5L15.5 8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 @endif
                             </a>
                             <a href="{{ route('products.show', $product) }}"
-                               class="font-semibold text-sm text-gray-900 hover:text-orange-500 transition-colors line-clamp-2 block leading-snug mb-3">
+                               class="font-semibold text-sm text-gray-900 hover:text-orange-500 transition-colors line-clamp-2 block leading-snug flex-1">
                                 {{ $product->name }}
                             </a>
-                            <div class="flex items-center justify-between">
-                                <p class="font-bold text-gray-950">${{ number_format($product->price, 2) }}</p>
+                            <div class="mt-auto pt-2 border-t border-gray-50 flex flex-col gap-1.5">
+                                <p class="text-sm font-medium text-gray-500">${{ number_format($product->price, 2) }}</p>
                                 @auth
                                     <a href="{{ route('chat.order', $product) }}"
-                                       class="btn-primary px-3.5 py-1.5 text-xs">
+                                       class="btn-primary w-full text-center py-2 text-xs">
                                         Order
                                     </a>
                                 @else
                                     <a href="{{ route('login') }}"
-                                       class="btn-primary px-3.5 py-1.5 text-xs">
+                                       class="btn-primary w-full text-center py-2 text-xs">
                                         Order
                                     </a>
                                 @endauth
@@ -217,7 +267,7 @@
             {{-- Right: steps --}}
             <div class="space-y-0">
                 <div class="flex gap-5 pb-8 border-b border-gray-100">
-                    <span class="text-4xl font-black text-gray-200 leading-none flex-shrink-0 w-10 pt-1">01</span>
+                    <span class="text-4xl font-black text-orange-500 leading-none flex-shrink-0 w-10 pt-1">01</span>
                     <div>
                         <h3 class="font-bold text-gray-900 mb-1.5">Find a product, hit Order</h3>
                         <p class="text-sm text-gray-500 leading-relaxed">
@@ -226,7 +276,7 @@
                     </div>
                 </div>
                 <div class="flex gap-5 py-8 border-b border-gray-100">
-                    <span class="text-4xl font-black text-gray-200 leading-none flex-shrink-0 w-10 pt-1">02</span>
+                    <span class="text-4xl font-black text-orange-500 leading-none flex-shrink-0 w-10 pt-1">02</span>
                     <div>
                         <h3 class="font-bold text-gray-900 mb-1.5">Admin contacts the seller</h3>
                         <p class="text-sm text-gray-500 leading-relaxed">
@@ -235,7 +285,7 @@
                     </div>
                 </div>
                 <div class="flex gap-5 pt-8">
-                    <span class="text-4xl font-black text-gray-200 leading-none flex-shrink-0 w-10 pt-1">03</span>
+                    <span class="text-4xl font-black text-orange-500 leading-none flex-shrink-0 w-10 pt-1">03</span>
                     <div>
                         <h3 class="font-bold text-gray-900 mb-1.5">Pay in crypto, done</h3>
                         <p class="text-sm text-gray-500 leading-relaxed">
@@ -257,7 +307,7 @@
                 <p class="text-sm text-gray-500 mt-2">Admin-handled</p>
             </div>
             <div class="text-center md:px-8">
-                <p class="text-4xl font-black text-gray-950 tracking-tight">{{ config('justinex.platform_fee_percent', 10) }}%</p>
+                <p class="text-4xl font-black text-gray-950 tracking-tight">{{ config('justinex.platform_fee_percent', 3) }}%</p>
                 <p class="text-sm text-gray-500 mt-2">Platform fee only</p>
             </div>
             <div class="text-center md:px-8">
@@ -290,7 +340,7 @@
                         ['Open a store in minutes', 'No paperwork or approval delays'],
                         ['Unlimited products', 'List as many items as you want'],
                         ['Verified badge', 'Stand out with admin-approved verification'],
-                        ['Crypto payouts', 'Receive Bitcoin or other currencies directly'],
+                        ['Bitcoin payouts', 'Receive BTC directly to your wallet'],
                         ['Zero buyer calls', 'Admin handles all buyer communication'],
                     ] as [$title, $sub])
                     <li class="flex items-start gap-3">
@@ -321,7 +371,7 @@
                     <p class="text-xs text-gray-500 mt-1">Store activation</p>
                 </div>
                 <div class="bg-orange-500 rounded-2xl p-6">
-                    <p class="text-3xl font-black text-white mb-1">{{ 100 - config('justinex.platform_fee_percent', 10) }}<span class="text-base font-normal text-orange-200">%</span></p>
+                    <p class="text-3xl font-black text-white mb-1">{{ 100 - config('justinex.platform_fee_percent', 3) }}<span class="text-base font-normal text-orange-200">%</span></p>
                     <p class="text-xs text-orange-100 mt-1">You keep per sale</p>
                 </div>
                 <div class="bg-gray-900 rounded-2xl p-5 border border-gray-800">
@@ -330,12 +380,16 @@
                     <p class="text-xs text-gray-600 mt-1">Up to 30% off on yearly</p>
                 </div>
                 <div class="bg-gray-900 rounded-2xl p-5 border border-gray-800">
-                    <p class="text-sm font-semibold text-white mb-2">Currencies</p>
-                    <div class="flex flex-wrap gap-1.5">
-                        @foreach(['BTC', 'USDT', 'ETH', 'SOL'] as $coin)
-                            <span class="bg-gray-800 text-gray-300 text-xs font-bold px-2 py-0.5 rounded-full border border-gray-700">{{ $coin }}</span>
-                        @endforeach
-                        <span class="text-gray-600 text-xs py-0.5">& more</span>
+                    <p class="text-sm font-semibold text-white mb-2">Payment</p>
+                    <div class="flex items-center gap-2 mt-1">
+                        <svg class="w-9 h-9 flex-shrink-0" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="16" cy="16" r="16" fill="#F7931A"/>
+                            <path d="M22.6 13.9c.3-2.1-1.3-3.2-3.5-4l.7-2.8-1.7-.4-.7 2.7c-.5-.1-.9-.2-1.4-.3l.7-2.7-1.7-.4-.7 2.8c-.4-.1-.8-.2-1.1-.2v0l-2.3-.6-.4 1.8s1.3.3 1.2.3c.7.2.8.6.8 1l-.8 3.3c0 .1.1.1.1.2h-.1l-1.2 4.6c-.1.2-.3.6-.9.4.0.0-1.2-.3-1.2-.3l-.8 2 2.2.5c.4.1.8.2 1.2.3l-.7 2.8 1.7.4.7-2.8c.5.1 1 .3 1.5.4l-.7 2.8 1.7.4.7-2.8c2.9.5 5 .3 5.9-2.3.7-2-.0-3.2-1.5-3.9 1.1-.3 1.9-1 2.1-2.6zM19.2 19.9c-.5 2-3.8 1-4.9.7l.9-3.5c1.1.3 4.5.8 4 2.8zm.5-6.1c-.5 1.8-3.3 1-4.2.7l.8-3.2c.9.2 3.8.7 3.4 2.5z" fill="white"/>
+                        </svg>
+                        <div>
+                            <p class="text-sm font-bold text-white">Bitcoin only</p>
+                            <p class="text-xs text-gray-500">BTC payments</p>
+                        </div>
                     </div>
                 </div>
             </div>

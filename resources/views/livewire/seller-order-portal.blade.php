@@ -13,7 +13,7 @@
                         'open'              => 'bg-green-400',
                         'awaiting_seller'   => 'bg-amber-400',
                         'awaiting_payment'  => 'bg-orange-400',
-                        'payment_confirmed' => 'bg-purple-400',
+                        'payment_confirmed' => 'bg-orange-400',
                         'completed'         => 'bg-gray-300',
                         default             => 'bg-blue-400',
                     };
@@ -66,7 +66,7 @@
                         <span class="text-gray-300">·</span>
                         @php
                             $statusLabel = match($activeOrder->status) {
-                                'payment_confirmed' => ['label' => 'Payment Confirmed — Deliver Now', 'class' => 'bg-purple-100 text-purple-700'],
+                                'payment_confirmed' => ['label' => 'Payment Confirmed — Deliver Now', 'class' => 'bg-orange-100 text-orange-700'],
                                 'completed'         => ['label' => 'Completed', 'class' => 'bg-green-100 text-green-700'],
                                 'awaiting_payment'  => ['label' => 'Awaiting Buyer Payment', 'class' => 'bg-orange-100 text-orange-700'],
                                 default             => ['label' => ucfirst(str_replace('_', ' ', $activeOrder->status)), 'class' => 'bg-gray-100 text-gray-600'],
@@ -88,7 +88,7 @@
                     @endif
                     @if($activeOrder->status === 'payment_confirmed')
                         <button wire:click="markDelivered"
-                                class="text-xs bg-purple-600 hover:bg-purple-700 text-white font-bold px-3 py-1.5 rounded-lg transition-colors">
+                                class="text-xs bg-orange-600 hover:bg-orange-700 text-white font-bold px-3 py-1.5 rounded-lg transition-colors">
                             📦 Mark Delivered
                         </button>
                     @endif

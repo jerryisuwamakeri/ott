@@ -17,7 +17,11 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => match(env('APP_ENV', 'local')) {
+        'production' => 'mysql',
+        'staging'    => 'sqlite',
+        default      => env('DB_CONNECTION', 'sqlite'),
+    },
 
     /*
     |--------------------------------------------------------------------------

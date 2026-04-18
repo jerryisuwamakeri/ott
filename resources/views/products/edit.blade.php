@@ -15,7 +15,7 @@
         <div class="bg-green-50 border border-green-100 text-green-700 rounded-xl px-4 py-3 mb-5 text-sm">{{ session('success') }}</div>
     @endif
 
-    <form method="POST" action="{{ route('products.update', $product) }}" class="bg-white rounded-2xl border border-gray-200 p-8 space-y-5">
+    <form method="POST" action="{{ route('products.update', $product) }}" enctype="multipart/form-data" class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-8 space-y-5">
         @csrf @method('PATCH')
 
         @if($errors->any())
@@ -34,10 +34,11 @@
             <textarea name="description" rows="4" class="input-base" placeholder="Describe your product...">{{ old('description', $product->description) }}</textarea>
         </div>
 
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Price (USD) <span class="text-red-400">*</span></label>
-                <input type="number" step="0.01" name="price" value="{{ old('price', $product->price) }}" required class="input-base">
+                <input type="number" step="0.01" min="50" name="price" value="{{ old('price', $product->price) }}" required class="input-base">
+                <p class="text-xs text-gray-400 mt-1">Minimum $50 USD</p>
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Stock <span class="text-red-400">*</span></label>
@@ -60,6 +61,60 @@
                 </div>
             </div>
         @endif
+
+        {{-- Add new images --}}
+        <div x-data="imagePreviewEdit()" x-init="init()">
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Add More Images</label>
+            <label class="relative flex flex-col items-center justify-center w-full border-2 border-dashed border-gray-200 rounded-xl p-5 cursor-pointer hover:border-gray-400 hover:bg-gray-50 transition-colors"
+                   @dragover.prevent @drop.prevent="handleDrop($event)">
+                <svg class="w-7 h-7 text-gray-300 mb-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <p class="text-sm text-gray-500">Click to upload or drag & drop</p>
+                <p class="text-xs text-gray-400 mt-0.5">PNG, JPG, WEBP up to 10MB each</p>
+                <input type="file" name="images[]" accept="image/*" multiple class="absolute inset-0 opacity-0 cursor-pointer" @change="handleFiles($event)">
+            </label>
+            <div x-show="previews.length > 0" class="flex flex-wrap gap-2 mt-3">
+                <template x-for="(src, i) in previews" :key="i">
+                    <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-gray-200 group">
+                        <img :src="src" class="w-full h-full object-cover">
+                        <button type="button" @click="removePreview(i)"
+                            class="absolute top-0.5 right-0.5 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            ×
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
+        <script>
+        function imagePreviewEdit() {
+            return {
+                previews: [], files: [],
+                init() {},
+                handleFiles(e) {
+                    Array.from(e.target.files).forEach(f => this.addFile(f));
+                    e.target.value = '';
+                    this.syncInput();
+                },
+                handleDrop(e) {
+                    Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')).forEach(f => this.addFile(f));
+                    this.syncInput();
+                },
+                addFile(file) {
+                    if (this.files.length >= 5) return;
+                    this.files.push(file);
+                    const reader = new FileReader();
+                    reader.onload = e => this.previews.push(e.target.result);
+                    reader.readAsDataURL(file);
+                },
+                removePreview(i) { this.previews.splice(i,1); this.files.splice(i,1); this.syncInput(); },
+                syncInput() {
+                    const dt = new DataTransfer();
+                    this.files.forEach(f => dt.items.add(f));
+                    const input = this.$el.querySelector('input[type=file]');
+                    if (input) input.files = dt.files;
+                },
+            };
+        }
+        </script>
 
         <div class="flex items-center gap-3">
             <label class="relative inline-flex items-center cursor-pointer">

@@ -32,7 +32,7 @@
                         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                     </div>
                     <h3 class="font-semibold text-gray-900 mb-1">Email</h3>
-                    <p class="text-sm text-gray-500">noreply@justinex.com<br>We reply within 24 hours.</p>
+                    <p class="text-sm text-gray-500">support@ott.com.ng<br>We reply within 24 hours.</p>
                 </div>
                 <div class="bg-gray-50 rounded-2xl p-6">
                     <div class="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center mb-4">

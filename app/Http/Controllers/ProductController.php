@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Store;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    use AuthorizesRequests;
     public function show(Product $product)
     {
         $product->increment('views');
@@ -36,11 +38,13 @@ class ProductController extends Controller
         $data = $request->validate([
             'name'        => 'required|string|max:200',
             'description' => 'nullable|string|max:3000',
-            'price'       => 'required|numeric|min:0',
+            'price'       => 'required|numeric|min:50',
             'currency'    => 'nullable|string|max:5',
             'category'    => 'nullable|string|max:50',
             'stock'       => 'required|integer|min:0',
-            'images.*'    => 'nullable|image|max:4096',
+            'images.*'    => 'nullable|image|max:15360',
+        ], [
+            'price.min' => 'Cannot sell product below 50USD.',
         ]);
 
         $images = [];
@@ -70,10 +74,12 @@ class ProductController extends Controller
         $data = $request->validate([
             'name'        => 'required|string|max:200',
             'description' => 'nullable|string|max:3000',
-            'price'       => 'required|numeric|min:0',
+            'price'       => 'required|numeric|min:50',
             'category'    => 'nullable|string|max:50',
             'stock'       => 'required|integer|min:0',
             'is_active'   => 'boolean',
+        ], [
+            'price.min' => 'Cannot sell product below 50USD.',
         ]);
 
         $data['in_stock'] = $data['stock'] > 0;

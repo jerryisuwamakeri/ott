@@ -1,3 +1,11 @@
+# Raise PHP upload limits for file uploads (15 MB)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 16M
+    php_value post_max_size 17M
+    php_value memory_limit 128M
+    php_value max_execution_time 60
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

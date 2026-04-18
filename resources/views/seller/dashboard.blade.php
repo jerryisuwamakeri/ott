@@ -9,12 +9,17 @@
 <div class="max-w-5xl mx-auto px-4 py-8 space-y-6">
 
     {{-- ── Header ── --}}
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <h1 class="text-xl font-bold text-gray-900">{{ $store->name }}</h1>
             <p class="text-sm text-gray-400 mt-0.5">{{ now()->format('l, F j Y') }}</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('seller.chat-admin') }}"
+               class="inline-flex items-center gap-1.5 btn-secondary text-sm px-4 py-2 rounded-xl">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                Chat Admin
+            </a>
             <a href="{{ route('stores.show', $store) }}" class="btn-secondary text-sm px-4 py-2 rounded-xl">View store</a>
             @if($store->is_active)
                 <a href="{{ route('products.create') }}" class="btn-primary text-sm px-4 py-2 rounded-xl">+ Add product</a>
@@ -45,7 +50,7 @@
 
         @if($store->is_active && $sub)
             <div class="px-5 py-4 flex items-center gap-4">
-                <div class="flex-1 grid grid-cols-3 gap-4 text-sm">
+                <div class="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 text-sm">
                     <div>
                         <p class="text-xs text-gray-400 mb-0.5">Plan</p>
                         <p class="font-semibold text-gray-900">$2.50 / month</p>
@@ -83,7 +88,7 @@
             <div class="flex items-center gap-3">
                 @if($store->is_verified)
                     <div class="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
-                        <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                        <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.5 11.5L9.5 14.5L15.5 8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </div>
                     <div>
                         <p class="text-sm font-bold text-gray-900">Business Verification Badge</p>
@@ -101,8 +106,8 @@
                 @endif
             </div>
             @if($store->is_verified)
-                <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full flex-shrink-0">
-                    <span class="w-1.5 h-1.5 bg-blue-500 rounded-full"></span> Verified
+                <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-600 text-xs font-bold px-3 py-1 rounded-full flex-shrink-0">
+                    <svg class="w-3 h-3 flex-shrink-0" fill="none" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.5 11.5L9.5 14.5L15.5 8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Verified
                 </span>
             @else
                 <a href="#plans" class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 hover:text-orange-600 transition-colors flex-shrink-0">
@@ -150,10 +155,10 @@
                     <div class="flex items-center gap-1.5">
                         <p class="font-bold text-gray-900 text-sm truncate">{{ $store->name }}</p>
                         @if($store->is_verified)
-                            <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                            <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.5 11.5L9.5 14.5L15.5 8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         @endif
                     </div>
-                    <p class="text-xs text-gray-400">@{{ $store->slug }}</p>
+                    <p class="text-xs text-gray-400">{{ $store->category ?: 'No category' }}</p>
                 </div>
             </div>
             @if($store->category)
@@ -161,8 +166,7 @@
             @endif
             <p class="text-sm text-gray-500 flex-1 line-clamp-3">{{ $store->description ?: 'No description yet.' }}</p>
             <div class="flex gap-2 mt-4">
-                <a href="{{ route('stores.edit', $store) }}" class="btn-secondary text-xs px-3 py-2 rounded-lg flex-1 text-center">Edit</a>
-                <a href="{{ route('stores.show', $store) }}" class="text-xs px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors flex-1 text-center">View</a>
+                <a href="{{ route('stores.show', $store) }}" class="text-xs px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors w-full text-center">View Store</a>
             </div>
         </div>
     </div>
@@ -219,27 +223,28 @@
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="border-b border-gray-50">
-                            <th class="text-left text-xs font-semibold text-gray-400 px-5 py-3">Order</th>
+                            <th class="text-left text-xs font-semibold text-gray-400 px-5 py-3">Ref</th>
                             <th class="text-left text-xs font-semibold text-gray-400 px-3 py-3">Buyer</th>
                             <th class="text-left text-xs font-semibold text-gray-400 px-3 py-3">Product</th>
-                            <th class="text-right text-xs font-semibold text-gray-400 px-3 py-3">Total</th>
-                            <th class="text-right text-xs font-semibold text-gray-400 px-3 py-3">Your cut</th>
+                            <th class="text-right text-xs font-semibold text-gray-400 px-3 py-3">Price</th>
                             <th class="text-right text-xs font-semibold text-gray-400 px-5 py-3">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50">
                         @foreach($recentOrders as $order)
                         <tr class="hover:bg-gray-50">
-                            <td class="px-5 py-3 font-mono text-xs text-gray-400">#{{ $order->order_number }}</td>
-                            <td class="px-3 py-3 text-sm text-gray-700">{{ $order->buyer->name }}</td>
-                            <td class="px-3 py-3 text-sm text-gray-600 max-w-[140px] truncate">{{ $order->product_name }}</td>
-                            <td class="px-3 py-3 text-right text-sm font-semibold text-gray-900">${{ number_format($order->total_amount, 2) }}</td>
-                            <td class="px-3 py-3 text-right text-sm font-semibold text-green-600">${{ number_format($order->seller_payout, 2) }}</td>
+                            <td class="px-5 py-3 font-mono text-xs text-gray-400">{{ $order->reference_code }}</td>
+                            <td class="px-3 py-3 text-sm text-gray-700">{{ $order->buyer?->name ?? '—' }}</td>
+                            <td class="px-3 py-3 text-sm text-gray-600 max-w-[140px] truncate">{{ $order->product?->name ?? 'Unknown product' }}</td>
+                            <td class="px-3 py-3 text-right text-sm font-semibold text-gray-900">
+                                {{ $order->product ? '$' . number_format($order->product->price, 2) : '—' }}
+                            </td>
                             <td class="px-5 py-3 text-right">
                                 <span class="text-xs px-2 py-1 rounded-full font-medium
                                     {{ $order->status === 'completed' ? 'bg-green-50 text-green-700' :
                                        ($order->status === 'awaiting_payment' ? 'bg-orange-50 text-orange-700' :
-                                       ($order->status === 'cancelled' ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-600')) }}">
+                                       ($order->status === 'payment_confirmed' ? 'bg-blue-50 text-blue-700' :
+                                       ($order->status === 'cancelled' ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-600'))) }}">
                                     {{ ucfirst(str_replace('_', ' ', $order->status)) }}
                                 </span>
                             </td>
@@ -293,7 +298,7 @@
                     <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-gray-800 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Unlimited product listings</span>
                     <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-gray-800 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Order management dashboard</span>
                     <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-gray-800 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Chat with buyers via admin</span>
-                    <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-gray-800 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> 10% platform fee on orders</span>
+                    <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-gray-800 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> 3% platform fee on orders</span>
                 </div>
 
                 @if($store->is_active && $sub)
@@ -326,7 +331,7 @@
                             <span class="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">Step 2</span>
                             <span class="text-xs font-medium text-gray-400">Optional</span>
                             @if($store->is_verified)
-                                <span class="text-xs font-bold text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">✓ Verified</span>
+                                <span class="text-xs font-bold bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">✓ Verified</span>
                             @endif
                         </div>
                         <p class="font-bold text-gray-900">Business Verification</p>
@@ -337,7 +342,7 @@
                 @if($store->is_verified)
                     @php $activeVerif = \App\Models\StoreSubscription::where('store_id', $store->id)->where('type','verification')->where('status','active')->latest()->first(); @endphp
                     <div class="flex items-center gap-3 text-sm mb-4">
-                        <span class="flex items-center gap-1.5 text-blue-700 font-semibold"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-3.138-3.138 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg> Verified badge active{{ $activeVerif ? ' · expires ' . $activeVerif->expires_at->format('M d, Y') : '' }}</span>
+                        <span class="flex items-center gap-1.5 font-semibold text-blue-600"><svg class="w-4 h-4" fill="none" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1877F2"/><path d="M6.5 11.5L9.5 14.5L15.5 8" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Verified badge active{{ $activeVerif ? ' · expires ' . $activeVerif->expires_at->format('M d, Y') : '' }}</span>
                     </div>
                     <p class="text-xs text-gray-500 mb-4">Renew early to extend your coverage — the new period adds on top of your current expiry.</p>
                 @endif
@@ -351,7 +356,7 @@
                         <input type="radio" value="1month" x-model="verifPlan" class="sr-only">
                         <p class="text-xs font-semibold text-gray-400 mb-1">1 Month</p>
                         <p class="text-xl font-extrabold text-gray-900">$7.50</p>
-                        <p class="text-xs text-gray-400 mt-0.5">billed once</p>
+                        <p class="text-xs text-gray-400 mt-0.5">billed monthly</p>
                         <ul class="text-xs text-gray-500 space-y-1 mt-3">
                             <li>✓ Verified badge on your store</li>
                             <li>✓ Priority in search results</li>
@@ -370,7 +375,8 @@
                         <p class="text-xl font-extrabold text-gray-900">$34.65</p>
                         <p class="text-xs text-gray-400 mt-0.5">$5.78/mo · <span class="text-orange-600 font-semibold">Save $10.35</span></p>
                         <ul class="text-xs text-gray-500 space-y-1 mt-3">
-                            <li>✓ Everything in 1 Month</li>
+                            <li>✓ Verified badge on your store</li>
+                            <li>✓ Priority in search results</li>
                             <li>✓ 6 months coverage</li>
                             <li>✓ You save $10.35 vs monthly</li>
                         </ul>
@@ -387,7 +393,8 @@
                         <p class="text-xl font-extrabold text-white">$63.00</p>
                         <p class="text-xs text-gray-400 mt-0.5">$5.25/mo · <span class="text-orange-400 font-semibold">Save $27.00</span></p>
                         <ul class="text-xs text-gray-500 space-y-1 mt-3">
-                            <li>✓ Everything in 6 Months</li>
+                            <li>✓ Verified badge on your store</li>
+                            <li>✓ Priority in search results</li>
                             <li>✓ 12 months coverage</li>
                             <li>✓ You save $27.00 vs monthly</li>
                         </ul>
@@ -436,25 +443,16 @@
     <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-gray-100">
             <p class="text-sm font-bold text-gray-900">Payout Settings</p>
-            <p class="text-xs text-gray-400 mt-0.5">Your Bitcoin address for receiving order payouts. Admin sends BTC after each completed delivery.</p>
+            <p class="text-xs text-gray-400 mt-0.5">How you receive earnings from completed orders.</p>
         </div>
         <div class="px-5 py-5">
-            @if(session('payout_success'))
-                <div class="bg-green-50 border border-green-100 text-green-700 text-sm rounded-xl px-4 py-3 mb-4">{{ session('payout_success') }}</div>
-            @endif
-            <form method="POST" action="{{ route('seller.payout.save') }}" class="flex gap-3 items-end">
-                @csrf
-                <input type="hidden" name="store_id" value="{{ $store->id }}">
-                <div class="flex-1">
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Bitcoin (BTC) Wallet Address</label>
-                    <input type="text" name="payout_btc_address"
-                           value="{{ old('payout_btc_address', $store->payout_btc_address) }}"
-                           placeholder="bc1q… or 1A… or 3J…"
-                           class="input-base font-mono text-sm">
-                    <p class="text-xs text-gray-400 mt-1">Admin will send your earnings here after buyer confirms receipt. Double-check this address.</p>
+            <div class="flex items-start gap-3 bg-orange-50 border border-orange-100 rounded-xl p-4">
+                <svg class="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 17.97L4.58 13.62 11.943 24l7.37-10.38-7.372 4.35h.003zM12.056 0L4.69 12.223l7.365 4.354 7.365-4.35L12.056 0z"/></svg>
+                <div>
+                    <p class="text-sm font-semibold text-orange-800">Admin will contact you for your BTC address</p>
+                    <p class="text-xs text-orange-700 mt-1">After an order is completed, our admin will reach out to you directly to collect your Bitcoin payout address before sending your earnings.</p>
                 </div>
-                <button type="submit" class="btn-primary px-5 py-3 text-sm flex-shrink-0 rounded-xl">Save Address</button>
-            </form>
+            </div>
         </div>
     </div>
 

@@ -11,21 +11,43 @@ class RegistrationTest extends TestCase
 
     public function test_registration_screen_can_be_rendered(): void
     {
-        $response = $this->get('/register');
-
-        $response->assertStatus(200);
+        $this->get('/register')->assertStatus(200);
     }
 
-    public function test_new_users_can_register(): void
+    public function test_new_users_can_register_as_buyer(): void
     {
         $response = $this->post('/register', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'name'                  => 'Test Buyer',
+            'email'                 => 'buyer@example.com',
+            'password'              => 'Password1!',
+            'password_confirmation' => 'Password1!',
+            'role'                  => 'buyer',
         ]);
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_new_users_cannot_register_with_weak_password(): void
+    {
+        $this->post('/register', [
+            'name'                  => 'Test User',
+            'email'                 => 'user@example.com',
+            'password'              => 'password',
+            'password_confirmation' => 'password',
+            'role'                  => 'buyer',
+        ])->assertSessionHasErrors('password');
+
+        $this->assertGuest();
+    }
+
+    public function test_new_users_cannot_register_without_role(): void
+    {
+        $this->post('/register', [
+            'name'                  => 'Test User',
+            'email'                 => 'user@example.com',
+            'password'              => 'Password1!',
+            'password_confirmation' => 'Password1!',
+        ])->assertSessionHasErrors('role');
     }
 }
