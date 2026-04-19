@@ -129,9 +129,12 @@ justinex/
 │   │       ├── SellerMiddleware.php
 │   │       └── CheckUserActive.php
 │   ├── Livewire/
-│   │   ├── ChatBox.php             # Chat UI component
-│   │   ├── NotificationBell.php    # Live bell counter
-│   │   └── AdminChatPortal.php     # Admin 3-panel chat
+│   │   ├── ChatBox.php                  # Chat UI component
+│   │   ├── NotificationBell.php         # Live bell counter
+│   │   ├── AdminChatPortal.php          # Admin 3-panel chat
+│   │   ├── AdminUserSearch.php          # Real-time admin user search
+│   │   ├── AdminVerificationSearch.php  # Real-time verification search
+│   │   └── SellerOrderPortal.php        # Seller order management
 │   ├── Models/                     # Eloquent models
 │   ├── Services/
 │   │   ├── NotificationService.php # Email + DB notifications
@@ -571,7 +574,7 @@ App\Models\User::where('email','admin@ott.com')->first()->update(['password' => 
 
 | Method | URI | Name | Description |
 |--------|-----|------|-------------|
-| `GET` | `/admin/users` | `admin.users.index` | User list (search by name/email, filter by role/status) |
+| `GET` | `/admin/users` | `admin.users.index` | User list — real-time Livewire search by name/email/username, filter by role/status |
 | `GET` | `/admin/users/{user}` | `admin.users.show` | User detail — profile, store, recent orders |
 | `GET` | `/admin/users/{user}/message` | `admin.users.message` | Open admin→user direct chat |
 | `POST` | `/admin/users/{user}/suspend` | `admin.users.suspend` | Suspend a user (with `reason`) |
@@ -603,7 +606,7 @@ App\Models\User::where('email','admin@ott.com')->first()->update(['password' => 
 
 | Method | URI | Name | Description |
 |--------|-----|------|-------------|
-| `GET` | `/admin/verification` | `admin.verification.index` | Manage store verification badges |
+| `GET` | `/admin/verification` | `admin.verification.index` | Manage store verification badges — real-time Livewire search by store/owner, filter by status |
 | `GET` | `/admin/verification/manual-log` | `admin.verification.manual-log` | Log of manually granted verifications |
 | `POST` | `/admin/verification/{store}/grant` | `admin.verification.grant` | Manually grant verification badge to a store |
 | `DELETE` | `/admin/verification/{verification}/revoke` | `admin.verification.revoke` | Revoke a verification badge |
@@ -630,6 +633,7 @@ App\Models\User::where('email','admin@ott.com')->first()->update(['password' => 
 - **Image upload** — drag-and-drop product images with instant preview; up to 5 images, 15 MB each
 - **Seller dashboard** — order stats, revenue chart, product management, subscription management
 - **Admin panel** — user management, store activation, revenue tracking, BTC rate settings, chat portal
+- **Real-time admin search** — users and verification pages filter instantly as admin types, powered by Livewire with 300ms debounce
 - **Email notifications** — welcome, new order, new message, payment confirmed, subscription confirmed, suspension/reactivation
 - **In-app notifications** — live bell counter via Livewire polling with unread count badge
 - **Soft deletes** — products, stores, orders, messages are soft-deleted (recoverable)
