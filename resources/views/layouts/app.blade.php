@@ -223,6 +223,15 @@
     <div class="bg-amber-50 border-b border-amber-100 px-6 py-3 text-amber-700 text-sm text-center">{{ session('info') }}</div>
 @endif
 
+{{-- Announcement Banner --}}
+@php $annActive = \App\Models\AppSetting::get('announcement_active', '0'); $annText = \App\Models\AppSetting::get('announcement_text', ''); $annType = \App\Models\AppSetting::get('announcement_type', 'info'); @endphp
+@if($annActive === '1' && $annText)
+@php $annColors = ['info'=>'bg-blue-500','warning'=>'bg-yellow-500','success'=>'bg-green-500','error'=>'bg-red-500']; @endphp
+<div class="{{ $annColors[$annType] ?? 'bg-blue-500' }} text-white text-sm text-center px-4 py-2.5 font-medium">
+    {{ $annText }}
+</div>
+@endif
+
 <main>
     @yield('content')
 </main>

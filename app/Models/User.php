@@ -16,30 +16,23 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasFactory, Notifiable;
 
     protected $fillable = [
-        'name',
-        'username',
-        'email',
-        'password',
-        'phone',
-        'avatar',
-        'role',
-        'is_active',
-        'suspension_reason',
-        'suspended_at',
-        'last_seen_at',
-        'wallet_btc',
+        'name', 'username', 'email', 'password', 'phone', 'avatar', 'role',
+        'is_active', 'suspension_reason', 'suspended_at', 'last_seen_at', 'wallet_btc',
+        'two_factor_secret', 'two_factor_enabled', 'two_factor_recovery_codes',
+        'registration_status', 'spam_score',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'last_seen_at'      => 'datetime',
-            'suspended_at'      => 'datetime',
-            'password'          => 'hashed',
-            'is_active'         => 'boolean',
+            'email_verified_at'   => 'datetime',
+            'last_seen_at'        => 'datetime',
+            'suspended_at'        => 'datetime',
+            'password'            => 'hashed',
+            'is_active'           => 'boolean',
+            'two_factor_enabled'  => 'boolean',
         ];
     }
 
@@ -109,4 +102,14 @@ class User extends Authenticatable implements MustVerifyEmail
             ? asset('storage/' . $this->avatar)
             : 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=0D8ABC&color=fff';
     }
+
+    public function wishlists(): HasMany        { return $this->hasMany(Wishlist::class); }
+    public function adminNotes(): HasMany       { return $this->hasMany(AdminNote::class, 'user_id'); }
+    public function reviews(): HasMany          { return $this->hasMany(Review::class); }
+    public function reports(): HasMany          { return $this->hasMany(Report::class, 'reporter_id'); }
+    public function followedStores(): HasMany   { return $this->hasMany(StoreFollower::class); }
+
+    public function isPendingApproval(): bool   { return $this->registration_status === 'pending'; }
+    public function isApproved(): bool          { return $this->registration_status === 'approved'; }
+    public function isSpam(): bool              { return $this->spam_score >= 50; }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Store;
+use App\Services\ActivityLogger;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -63,6 +64,8 @@ class StoreController extends Controller
             route('subscription.store', $store)
         );
 
+        ActivityLogger::store('created', "Created new store \"{$store->name}\"", $store);
+
         return redirect()->route('subscription.store', $store)
             ->with('success', 'Store created! Now subscribe to activate it.');
     }
@@ -98,6 +101,9 @@ class StoreController extends Controller
         }
 
         $store->update($data);
+
+        ActivityLogger::store('updated', "Updated store \"{$store->name}\"", $store);
+
         return back()->with('success', 'Store updated successfully.');
     }
 
@@ -147,4 +153,58 @@ class StoreController extends Controller
         return view('seller.dashboard', compact('store', 'recentOrders', 'stats', 'ordersChart'));
     }
 
+    public function toggleHoliday(Request $request, Store $store)
+    {
+        abort_unless($store->user_id === auth()->id(), 403);
+        $request->validate(['holiday_message' => 'nullable|string|max:300']);
+
+        $store->update([
+            'holiday_mode'    => !$store->holiday_mode,
+            'holiday_message' => $request->holiday_message,
+        ]);
+
+        $state = $store->holiday_mode ? 'enabled' : 'disabled';
+        ActivityLogger::store('holiday_mode', "Holiday mode {$state} for store \"{$store->name}\"", $store);
+
+        return back()->with('success', "Holiday mode {$state}.");
+    }
+
+    public function updateSlug(Request $request, Store $store)
+    {
+        abort_unless($store->user_id === auth()->id() || auth()->user()->isAdmin(), 403);
+        $request->validate([
+            'custom_slug' => ['nullable', 'string', 'max:100', 'alpha_dash',
+                \Illuminate\Validation\Rule::unique('stores', 'custom_slug')->ignore($store->id),
+                \Illuminate\Validation\Rule::unique('stores', 'slug')->ignore($store->id),
+            ],
+        ]);
+
+        $store->update(['custom_slug' => $request->custom_slug ?: null]);
+
+        return back()->with('success', 'Store URL updated.');
+    }
+
+    public function bulkProductAction(Request $request)
+    {
+        $store = auth()->user()->store;
+        abort_unless($store, 403);
+
+        $request->validate([
+            'action'      => 'required|in:activate,deactivate,delete',
+            'product_ids' => 'required|array',
+            'product_ids.*' => 'integer',
+        ]);
+
+        $products = \App\Models\Product::whereIn('id', $request->product_ids)
+            ->where('store_id', $store->id)
+            ->get();
+
+        match($request->action) {
+            'activate'   => $products->each(fn($p) => $p->update(['is_active' => true])),
+            'deactivate' => $products->each(fn($p) => $p->update(['is_active' => false])),
+            'delete'     => $products->each(fn($p) => $p->delete()),
+        };
+
+        return back()->with('success', ucfirst($request->action) . "d {$products->count()} product(s).");
+    }
 }

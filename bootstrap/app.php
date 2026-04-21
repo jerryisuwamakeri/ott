@@ -14,6 +14,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             '/webhook/flutterwave',
         ]);
+        $middleware->web(append: [
+            \App\Http\Middleware\CheckIpBan::class,
+        ]);
+        $middleware->alias([
+            'ip.ban'    => \App\Http\Middleware\CheckIpBan::class,
+            'admin'     => \App\Http\Middleware\AdminMiddleware::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

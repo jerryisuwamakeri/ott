@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
@@ -114,6 +115,10 @@ class UserController extends Controller
 
         app(NotificationService::class)->notifyUserSuspended($user, $request->reason);
 
+        ActivityLogger::admin('user.suspended', "Suspended user {$user->name} ({$user->email})", $user, [
+            'reason' => $request->reason,
+        ]);
+
         return back()->with('success', "{$user->name} has been suspended.");
     }
 
@@ -126,6 +131,8 @@ class UserController extends Controller
         ]);
 
         app(NotificationService::class)->notifyUserActivated($user);
+
+        ActivityLogger::admin('user.activated', "Reactivated account for {$user->name} ({$user->email})", $user);
 
         return back()->with('success', "{$user->name}'s account has been reactivated.");
     }
@@ -186,5 +193,46 @@ class UserController extends Controller
             'tab'  => $tab,
             'conv' => $conversation->id,
         ]);
+    }
+
+    public function bulkAction(Request $request)
+    {
+        $request->validate([
+            'action'   => 'required|in:suspend,activate,export',
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'integer|exists:users,id',
+        ]);
+
+        $users = User::whereIn('id', $request->user_ids)->where('role', '!=', 'admin')->get();
+
+        if ($request->action === 'suspend') {
+            foreach ($users as $u) {
+                $u->update(['is_active' => false, 'suspension_reason' => 'Bulk suspended by admin', 'suspended_at' => now()]);
+            }
+            ActivityLogger::admin('users.bulk_suspended', "Bulk suspended {$users->count()} users");
+            return back()->with('success', "{$users->count()} users suspended.");
+        }
+
+        if ($request->action === 'activate') {
+            foreach ($users as $u) {
+                $u->update(['is_active' => true, 'suspension_reason' => null, 'suspended_at' => null]);
+            }
+            ActivityLogger::admin('users.bulk_activated', "Bulk activated {$users->count()} users");
+            return back()->with('success', "{$users->count()} users activated.");
+        }
+
+        if ($request->action === 'export') {
+            $filename = 'bulk-users-' . now()->format('Ymd') . '.csv';
+            $headers  = ['Content-Type' => 'text/csv', 'Content-Disposition' => "attachment; filename=\"{$filename}\""];
+            $callback = function () use ($users) {
+                $out = fopen('php://output', 'w');
+                fputcsv($out, ['ID', 'Name', 'Email', 'Role', 'Status', 'Joined']);
+                foreach ($users as $u) {
+                    fputcsv($out, [$u->id, $u->name, $u->email, $u->role, $u->is_active ? 'Active' : 'Suspended', $u->created_at->format('Y-m-d')]);
+                }
+                fclose($out);
+            };
+            return response()->stream($callback, 200, $headers);
+        }
     }
 }

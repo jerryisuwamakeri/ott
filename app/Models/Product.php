@@ -13,11 +13,12 @@ class Product extends Model
 
     protected $fillable = [
         'store_id', 'name', 'slug', 'description', 'price', 'currency',
-        'category', 'images', 'stock', 'in_stock', 'is_active', 'views',
+        'category', 'tags', 'images', 'stock', 'in_stock', 'is_active', 'views',
     ];
 
     protected $casts = [
         'images'   => 'array',
+        'tags'     => 'array',
         'in_stock' => 'boolean',
         'is_active'=> 'boolean',
         'price'    => 'decimal:2',
@@ -34,6 +35,14 @@ class Product extends Model
     }
 
     public function store() { return $this->belongsTo(Store::class); }
+
+    public function wishlists() { return $this->hasMany(Wishlist::class); }
+
+    public function isWishlisted(): bool
+    {
+        if (!auth()->check()) return false;
+        return $this->wishlists()->where('user_id', auth()->id())->exists();
+    }
 
     public function getFirstImageAttribute(): string
     {

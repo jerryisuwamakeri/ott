@@ -6,6 +6,7 @@ use App\Models\AdminRevenue;
 use App\Models\Store;
 use App\Models\StoreSubscription;
 use App\Models\StoreVerification;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -136,6 +137,12 @@ class SubscriptionController extends Controller
             'source'          => $subscription->type === 'store' ? 'store_subscription' : 'verification_subscription',
             'amount_usd'      => $subscription->amount,
             'description'     => "Subscription confirmed for store: {$store->name}",
+        ]);
+
+        ActivityLogger::subscription('confirmed', "Confirmed {$subscription->type} subscription for store \"{$store->name}\" (\${$subscription->amount})", $subscription, [
+            'type'   => $subscription->type,
+            'amount' => $subscription->amount,
+            'store'  => $store->name,
         ]);
 
         return back()->with('success', 'Subscription activated!');

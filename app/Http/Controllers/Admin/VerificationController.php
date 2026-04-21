@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Store;
 use App\Models\StoreVerification;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 
 class VerificationController extends Controller
@@ -76,6 +77,10 @@ class VerificationController extends Controller
             'verified_at'       => now(),
         ]);
 
+        ActivityLogger::verification('granted', "Manually granted verification badge to store \"{$store->name}\"", $store, [
+            'note' => $request->note,
+        ]);
+
         return back()->with('success', "Verification badge granted to {$store->name}.");
     }
 
@@ -100,6 +105,8 @@ class VerificationController extends Controller
                 'verification_type' => 'none',
             ]);
         }
+
+        ActivityLogger::verification('revoked', "Revoked manual verification from store \"{$store->name}\"", $store);
 
         return back()->with('success', "Manual verification revoked from {$store->name}.");
     }

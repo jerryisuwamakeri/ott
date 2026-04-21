@@ -2,8 +2,12 @@
 
 namespace App\Providers;
 
+use App\Services\ActivityLogger;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -14,6 +18,16 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen(Login::class, function (Login $event) {
+            ActivityLogger::log('auth.login', "User \"{$event->user->name}\" logged in", null, [], $event->user->id);
+        });
+
+        Event::listen(Logout::class, function (Logout $event) {
+            if ($event->user) {
+                ActivityLogger::log('auth.logout', "User \"{$event->user->name}\" logged out", null, [], $event->user->id);
+            }
+        });
+
         Password::defaults(function () {
             $rule = Password::min(8)->mixedCase()->numbers()->symbols();
             return app()->isProduction() ? $rule->uncompromised() : $rule;

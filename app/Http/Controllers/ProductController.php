@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Store;
+use App\Services\ActivityLogger;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 
@@ -58,6 +59,9 @@ class ProductController extends Controller
         $data['in_stock']  = $data['stock'] > 0;
 
         $product = Product::create($data);
+
+        ActivityLogger::product('created', "Added product \"{$product->name}\" to store \"{$store->name}\"", $product);
+
         return redirect()->route('seller.dashboard')->with('success', 'Product added successfully.');
     }
 
@@ -84,13 +88,20 @@ class ProductController extends Controller
 
         $data['in_stock'] = $data['stock'] > 0;
         $product->update($data);
+
+        ActivityLogger::product('updated', "Updated product \"{$product->name}\"", $product);
+
         return back()->with('success', 'Product updated.');
     }
 
     public function destroy(Product $product)
     {
         $this->authorize('delete', $product);
+        $name = $product->name;
         $product->delete();
+
+        ActivityLogger::product('deleted', "Deleted product \"{$name}\"", null);
+
         return back()->with('success', 'Product removed.');
     }
 }
