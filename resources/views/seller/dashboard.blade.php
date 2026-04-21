@@ -21,6 +21,10 @@
                 Chat Admin
             </a>
             <a href="{{ route('stores.show', $store) }}" class="btn-secondary text-sm px-4 py-2 rounded-xl">View store</a>
+            <a href="{{ route('seller.analytics') }}" class="inline-flex items-center gap-1.5 btn-secondary text-sm px-4 py-2 rounded-xl">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                Analytics
+            </a>
             @if($store->is_active)
                 <a href="{{ route('products.create') }}" class="btn-primary text-sm px-4 py-2 rounded-xl">+ Add product</a>
             @endif
@@ -434,6 +438,62 @@
         </div>
         <div style="height: 420px;">
             <livewire:seller-order-portal :store="$store" />
+        </div>
+    </div>
+
+    {{-- ════════════════════════════════════════
+         STORE SETTINGS: HOLIDAY MODE + SLUG
+    ════════════════════════════════════════ --}}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        {{-- Holiday Mode --}}
+        <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-bold text-gray-900">Holiday Mode</p>
+                    <p class="text-xs text-gray-400 mt-0.5">Pause your store with a message</p>
+                </div>
+                @if($store->holiday_mode)
+                    <span class="text-xs font-bold bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full">On Holiday</span>
+                @else
+                    <span class="text-xs font-bold bg-green-50 text-green-700 px-2.5 py-1 rounded-full">Active</span>
+                @endif
+            </div>
+            <form method="POST" action="{{ route('stores.holiday', $store) }}" class="px-5 py-4 space-y-3">
+                @csrf
+                <textarea name="holiday_message" rows="2" placeholder="Tell buyers when you'll be back…"
+                          class="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400 resize-none">{{ $store->holiday_message }}</textarea>
+                <button type="submit"
+                        class="w-full text-sm font-semibold py-2 rounded-xl transition-colors {{ $store->holiday_mode ? 'bg-green-500 hover:bg-green-600 text-white' : 'bg-amber-500 hover:bg-amber-600 text-white' }}">
+                    {{ $store->holiday_mode ? 'Resume Store' : 'Enable Holiday Mode' }}
+                </button>
+            </form>
+        </div>
+
+        {{-- Custom Store Slug --}}
+        <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100">
+                <p class="text-sm font-bold text-gray-900">Custom Store URL</p>
+                <p class="text-xs text-gray-400 mt-0.5">Set a memorable slug for your store link</p>
+            </div>
+            <form method="PATCH" action="{{ route('stores.custom-slug', $store) }}" class="px-5 py-4 space-y-3">
+                @method('PATCH')
+                @csrf
+                <div>
+                    <label class="text-xs font-semibold text-gray-500 block mb-1">Your store URL</label>
+                    <div class="flex items-center border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-orange-400">
+                        <span class="text-xs text-gray-400 bg-gray-50 px-3 py-2.5 border-r border-gray-200 whitespace-nowrap">/stores/</span>
+                        <input type="text" name="custom_slug" value="{{ $store->custom_slug }}"
+                               placeholder="{{ $store->slug }}"
+                               class="flex-1 text-sm px-3 py-2.5 outline-none bg-transparent"
+                               pattern="[a-z0-9\-]+" title="Only lowercase letters, numbers, and hyphens">
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">Lowercase letters, numbers, hyphens only. Leave blank to use default.</p>
+                </div>
+                <button type="submit" class="w-full text-sm font-semibold py-2 rounded-xl bg-gray-900 hover:bg-gray-700 text-white transition-colors">
+                    Save URL
+                </button>
+            </form>
         </div>
     </div>
 

@@ -34,6 +34,23 @@
             <textarea name="description" rows="4" class="input-base" placeholder="Describe your product...">{{ old('description', $product->description) }}</textarea>
         </div>
 
+        <div x-data="{ tagInput: '', tags: {{ json_encode(old('tags', $product->tags ?? [])) }} }">
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Tags <span class="text-gray-400 font-normal text-xs">optional — press Enter or comma to add</span></label>
+            <div class="border rounded-xl px-3 py-2 flex flex-wrap gap-1.5 focus-within:ring-2 focus-within:ring-blue-500">
+                <template x-for="(tag, i) in tags" :key="i">
+                    <span class="inline-flex items-center gap-1 bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded-full">
+                        <span x-text="tag"></span>
+                        <button type="button" @click="tags.splice(i,1)" class="text-gray-400 hover:text-red-500 leading-none">×</button>
+                        <input type="hidden" :name="'tags[]'" :value="tag">
+                    </span>
+                </template>
+                <input type="text" x-model="tagInput" placeholder="Add a tag…"
+                       @keydown.enter.prevent="if(tagInput.trim() && tags.length < 10){ tags.push(tagInput.trim()); tagInput=''; }"
+                       @keydown.188.prevent="if(tagInput.trim() && tags.length < 10){ tags.push(tagInput.trim()); tagInput=''; }"
+                       class="flex-1 min-w-[120px] text-sm outline-none bg-transparent py-0.5">
+            </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Price (USD) <span class="text-red-400">*</span></label>

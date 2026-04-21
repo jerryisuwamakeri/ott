@@ -106,6 +106,38 @@
 
     </div>
 
+    {{-- Admin Notes --}}
+    <div class="bg-white rounded-xl border border-gray-100 p-5">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="font-bold text-gray-900 text-sm">Admin Notes</h2>
+        </div>
+        <form method="POST" action="{{ route('admin.users.notes.store', $user) }}" class="flex gap-2 mb-4">
+            @csrf
+            <input type="text" name="note" placeholder="Add a private note about this user…"
+                   class="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400">
+            <button type="submit" class="text-sm bg-gray-900 text-white px-4 py-2 rounded-xl hover:bg-gray-700 transition-colors">Add</button>
+        </form>
+        @php $notes = $user->adminNotes()->with('admin')->latest()->get(); @endphp
+        @if($notes->isEmpty())
+            <p class="text-xs text-gray-400 italic">No notes yet.</p>
+        @else
+            <div class="space-y-2">
+                @foreach($notes as $note)
+                    <div class="flex items-start gap-3 p-3 bg-gray-50 rounded-xl">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm text-gray-700">{{ $note->note }}</p>
+                            <p class="text-xs text-gray-400 mt-1">{{ $note->admin->name }} · {{ $note->created_at->diffForHumans() }}</p>
+                        </div>
+                        <form method="POST" action="{{ route('admin.notes.destroy', $note) }}">
+                            @csrf @method('DELETE')
+                            <button class="text-gray-300 hover:text-red-400 transition-colors text-xs">×</button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
     {{-- Suspension info --}}
     @if(!$user->is_active && $user->suspension_reason)
         <div class="bg-red-50 border border-red-100 rounded-xl p-4">

@@ -46,14 +46,34 @@
                 <p class="text-gray-600 mb-6 leading-relaxed">{{ $product->description }}</p>
             @endif
 
+            {{-- Tags --}}
+            @if($product->tags && count($product->tags) > 0)
+                <div class="flex flex-wrap gap-2 mb-4">
+                    @foreach($product->tags as $tag)
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full">#{{ $tag }}</span>
+                    @endforeach
+                </div>
+            @endif
+
             {{-- Order Button --}}
             @if($product->in_stock)
                 @auth
                     @if(!auth()->user()->isAdmin())
-                        <a href="{{ route('chat.order', $product) }}"
-                            class="w-full block text-center btn-primary font-bold py-4 rounded-2xl text-lg">
-                            Order This Product
-                        </a>
+                        <div class="flex gap-3">
+                            <a href="{{ route('chat.order', $product) }}"
+                                class="flex-1 block text-center btn-primary font-bold py-4 rounded-2xl text-lg">
+                                Order This Product
+                            </a>
+                            <form method="POST" action="{{ route('wishlist.toggle', $product) }}" class="flex-shrink-0">
+                                @csrf
+                                <button type="submit" title="{{ $product->isWishlisted() ? 'Remove from wishlist' : 'Save to wishlist' }}"
+                                        class="h-full px-4 rounded-2xl border {{ $product->isWishlisted() ? 'bg-red-50 border-red-200 text-red-500' : 'border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200' }} transition-colors">
+                                    <svg class="w-6 h-6" fill="{{ $product->isWishlisted() ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
                         <p class="text-xs text-gray-400 text-center mt-3">Clicking Order opens a chat with OTT admin who will handle your order personally.</p>
                     @endif
                 @else
@@ -62,8 +82,23 @@
                     </a>
                 @endauth
             @else
-                <div class="w-full text-center bg-gray-200 text-gray-500 font-bold py-4 rounded-2xl cursor-not-allowed">
-                    Out of Stock
+                <div class="flex gap-3">
+                    <div class="flex-1 text-center bg-gray-200 text-gray-500 font-bold py-4 rounded-2xl cursor-not-allowed">
+                        Out of Stock
+                    </div>
+                    @auth
+                        @if(!auth()->user()->isAdmin())
+                            <form method="POST" action="{{ route('wishlist.toggle', $product) }}" class="flex-shrink-0">
+                                @csrf
+                                <button type="submit" title="{{ $product->isWishlisted() ? 'Remove from wishlist' : 'Save to wishlist' }}"
+                                        class="h-full px-4 rounded-2xl border {{ $product->isWishlisted() ? 'bg-red-50 border-red-200 text-red-500' : 'border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200' }} transition-colors">
+                                    <svg class="w-6 h-6" fill="{{ $product->isWishlisted() ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                    </svg>
+                                </button>
+                            </form>
+                        @endif
+                    @endauth
                 </div>
             @endif
 

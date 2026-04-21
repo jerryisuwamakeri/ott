@@ -43,6 +43,8 @@ class ProductController extends Controller
             'currency'    => 'nullable|string|max:5',
             'category'    => 'nullable|string|max:50',
             'stock'       => 'required|integer|min:0',
+            'tags'        => 'nullable|array|max:10',
+            'tags.*'      => 'string|max:30',
             'images.*'    => 'nullable|image|max:15360',
         ], [
             'price.min' => 'Cannot sell product below 50USD.',
@@ -82,6 +84,8 @@ class ProductController extends Controller
             'category'    => 'nullable|string|max:50',
             'stock'       => 'required|integer|min:0',
             'is_active'   => 'boolean',
+            'tags'        => 'nullable|array|max:10',
+            'tags.*'      => 'string|max:30',
         ], [
             'price.min' => 'Cannot sell product below 50USD.',
         ]);
