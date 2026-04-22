@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
-use PragmaRX\Google2FA\Google2FA;
+use PragmaRX\Google2FAQRCode\Google2FA;
 
 class TwoFactorController extends Controller
 {
@@ -24,13 +24,13 @@ class TwoFactorController extends Controller
             $user->update(['two_factor_secret' => $secret]);
         }
 
-        $qrUrl = $this->google2fa->getQRCodeUrl(
+        $qrCode = $this->google2fa->getQRCodeInline(
             config('app.name'),
             $user->email,
             $secret
         );
 
-        return view('2fa.setup', compact('secret', 'qrUrl'));
+        return view('2fa.setup', compact('secret', 'qrCode'));
     }
 
     public function enable(Request $request)

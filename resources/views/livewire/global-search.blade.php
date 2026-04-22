@@ -10,24 +10,24 @@
     </div>
 
     @if($open && (count($this->results['stores']) || count($this->results['products'])))
-        <div class="absolute top-full left-0 right-0 mt-1 bg-white rounded-2xl shadow-xl border border-gray-100 z-50 overflow-hidden max-h-96 overflow-y-auto">
+        <div class="absolute top-full left-0 mt-1 bg-white rounded-2xl shadow-xl border border-gray-100 z-50 overflow-hidden max-h-96 overflow-y-auto min-w-[300px]">
             @if(count($this->results['stores']))
                 <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 pt-3 pb-1">Stores</p>
                 @foreach($this->results['stores'] as $store)
-                    <a href="{{ route('stores.show', $store->slug) }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 transition-colors">
+                    <a href="{{ route('stores.show', $store->slug) }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 transition-colors min-w-0">
                         <img src="{{ $store->logo_url }}" class="w-8 h-8 rounded-lg object-cover flex-shrink-0">
-                        <div><p class="text-sm font-medium text-gray-800">{{ $store->name }}</p><p class="text-xs text-gray-400">{{ $store->category }}</p></div>
+                        <div class="min-w-0"><p class="text-sm font-medium text-gray-800 truncate">{{ $store->name }}</p><p class="text-xs text-gray-400 truncate">{{ $store->category }}</p></div>
                     </a>
                 @endforeach
             @endif
             @if(count($this->results['products']))
                 <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 pt-3 pb-1">Products</p>
                 @foreach($this->results['products'] as $product)
-                    <a href="{{ route('products.show', $product) }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 transition-colors">
+                    <a href="{{ route('products.show', $product) }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 transition-colors min-w-0">
                         <img src="{{ $product->first_image }}" class="w-8 h-8 rounded-lg object-cover flex-shrink-0">
-                        <div>
-                            <p class="text-sm font-medium text-gray-800">{{ $product->name }}</p>
-                            <p class="text-xs text-gray-400">${{ number_format($product->price, 2) }} · {{ $product->store->name }}</p>
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium text-gray-800 truncate">{{ $product->name }}</p>
+                            <p class="text-xs text-gray-400 truncate">${{ number_format($product->price, 2) }} · {{ $product->store->name }}</p>
                         </div>
                     </a>
                 @endforeach

@@ -9,9 +9,15 @@
             <p class="text-sm text-gray-400 mt-1">Scan the QR code with your authenticator app (Google Authenticator, Authy, etc.)</p>
         </div>
 
-        {{-- QR Code via Google Charts API (no external dependency) --}}
+        {{-- QR Code (server-generated, no external requests) --}}
         <div class="flex justify-center">
-            <img src="https://chart.googleapis.com/chart?chs=200x200&chld=M|0&cht=qr&chl={{ urlencode($qrUrl) }}" alt="QR Code" class="rounded-xl border border-gray-200 p-2">
+            <div class="rounded-xl border border-gray-200 p-3 bg-white inline-block">
+                @if(str_starts_with($qrCode, '<'))
+                    {!! $qrCode !!}
+                @else
+                    <img src="{{ $qrCode }}" alt="QR Code" class="w-48 h-48">
+                @endif
+            </div>
         </div>
 
         <div>

@@ -30,7 +30,7 @@
                 </svg>
                 <input wire:model.live.debounce.300ms="search"
                        type="text" placeholder="Search descriptions, actions, users…"
-                       class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent"/>
+                       class="w-full pl-9 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent {{ $search ? 'pr-9' : 'pr-4' }}"/>
             </div>
 
             {{-- Action group filter --}}
